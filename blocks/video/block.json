@@ -1,0 +1,52 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "transcodely/video",
+	"version": "0.1.0",
+	"title": "Transcodely video",
+	"category": "media",
+	"icon": "video-alt3",
+	"description": "Embed a video hosted on Transcodely. Private lessons play only for permitted logged-in visitors.",
+	"keywords": [ "video", "lesson", "course", "transcodely" ],
+	"textdomain": "transcodely",
+	"attributes": {
+		"videoId": {
+			"type": "string",
+			"default": ""
+		},
+		"access": {
+			"type": "string",
+			"enum": [ "auto", "everyone", "logged_in", "capability", "enrolled", "purchased", "member" ],
+			"default": "auto"
+		},
+		"capability": {
+			"type": "string",
+			"default": ""
+		},
+		"products": {
+			"type": "array",
+			"items": { "type": "integer" },
+			"default": []
+		},
+		"memberships": {
+			"type": "array",
+			"items": { "type": "integer" },
+			"default": []
+		},
+		"completeAt": {
+			"type": "number"
+		},
+		"title": {
+			"type": "string",
+			"default": ""
+		},
+		"posterUrl": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"supports": {
+		"html": false
+	},
+	"editorScript": "file:./index.js"
+}

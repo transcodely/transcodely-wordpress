@@ -1,0 +1,104 @@
+<?php
+/**
+ * Typed error from the Transcodely API or the transport.
+ *
+ * @package Transcodely
+ */
+
+namespace Transcodely\WP;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * An API failure with a machine code, a human message and the HTTP status.
+ *
+ * The message is always one the API chose to show (or one of ours); the raw
+ * response body is never kept.
+ */
+class Api_Error extends \Exception {
+
+	/**
+	 * Machine-readable code, e.g. `not_found`, `unauthenticated`, `network_error`.
+	 *
+	 * @var string
+	 */
+	private $error_code;
+
+	/**
+	 * HTTP status (0 when the request never got a response).
+	 *
+	 * @var int
+	 */
+	private $http_status;
+
+	/**
+	 * Transcodely's specific error discriminator (the `error-code` response header, e.g.
+	 * `progress_export_rate_limited`), or '' when none was sent.
+	 *
+	 * @var string
+	 */
+	private $detail_code;
+
+	/**
+	 * Constructor.
+	 *
+	 * @param string $error_code  Machine code.
+	 * @param string $message     Human message.
+	 * @param int    $http_status HTTP status, 0 if none.
+	 * @param string $detail_code Specific discriminator, '' if none.
+	 */
+	public function __construct( $error_code, $message, $http_status = 0, $detail_code = '' ) {
+		parent::__construct( (string) $message );
+		$this->error_code  = (string) $error_code;
+		$this->http_status = (int) $http_status;
+		$this->detail_code = 1 === preg_match( '/^[a-z0-9_]{1,64}$/', (string) $detail_code ) ? (string) $detail_code : '';
+	}
+
+	/**
+	 * Specific discriminator (`error-code` header), '' when none.
+	 *
+	 * @return string
+	 */
+	public function get_detail_code() {
+		return $this->detail_code;
+	}
+
+	/**
+	 * Machine code.
+	 *
+	 * @return string
+	 */
+	public function get_error_code() {
+		return $this->error_code;
+	}
+
+	/**
+	 * HTTP status, 0 when there was no response.
+	 *
+	 * @return int
+	 */
+	public function get_http_status() {
+		return $this->http_status;
+	}
+
+	/**
+	 * Convert to a WP_Error for REST responses (WordPress only).
+	 *
+	 * The REST status is 400 for "not configured", 502 for anything the
+	 * upstream API or network caused (the browser did nothing wrong), and the
+	 * upstream 4xx otherwise so the editor sees e.g. "not found".
+	 *
+	 * @return \WP_Error
+	 */
+	public function to_wp_error() {
+		$status = 502;
+		if ( 'not_configured' === $this->error_code ) {
+			$status = 400;
+		} elseif ( $this->http_status >= 400 && $this->http_status < 500 && 401 !== $this->http_status && 403 !== $this->http_status ) {
+			$status = $this->http_status;
+		}
+		return new \WP_Error( 'transcodely_' . $this->error_code, $this->getMessage(), array( 'status' => $status ) );
+	}
+}

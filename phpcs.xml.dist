@@ -1,0 +1,57 @@
+<?xml version="1.0"?>
+<ruleset name="Transcodely">
+	<description>WordPress Coding Standards for the Transcodely plugin (runtime files).</description>
+
+	<file>./transcodely.php</file>
+	<file>./uninstall.php</file>
+	<file>./includes</file>
+	<file>./blocks</file>
+
+	<exclude-pattern>*/vendor/*</exclude-pattern>
+	<exclude-pattern>*/node_modules/*</exclude-pattern>
+	<exclude-pattern>*/tests/*</exclude-pattern>
+	<exclude-pattern>*.js</exclude-pattern>
+
+	<arg name="extensions" value="php"/>
+	<arg name="colors"/>
+	<arg value="sp"/>
+	<arg name="parallel" value="4"/>
+	<arg name="cache" value=".cache/phpcs.json"/>
+
+	<config name="testVersion" value="7.4-"/>
+	<config name="minimum_wp_version" value="6.4"/>
+
+	<rule ref="WordPress"/>
+	<rule ref="PHPCompatibilityWP"/>
+
+	<!-- index.asset.php is the name WordPress core looks for next to a block script. -->
+	<rule ref="WordPress.Files.FileName.NotHyphenatedLowercase">
+		<exclude-pattern>*/blocks/*/index.asset.php</exclude-pattern>
+	</rule>
+
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="transcodely"/>
+			</property>
+		</properties>
+	</rule>
+
+	<!-- WooCommerce's own capability, checked only when WooCommerce is active (product picker). -->
+	<rule ref="WordPress.WP.Capabilities">
+		<properties>
+			<property name="custom_capabilities" type="array">
+				<element value="read_private_products"/>
+			</property>
+		</properties>
+	</rule>
+
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="transcodely"/>
+				<element value="Transcodely\WP"/>
+			</property>
+		</properties>
+	</rule>
+</ruleset>

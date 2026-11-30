@@ -1,0 +1,8 @@
+vendor/
+build/
+.phpunit.result.cache
+.phpunit.cache/
+tests/.wp/
+*.zip
+.DS_Store
+.cache/

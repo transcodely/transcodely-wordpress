@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    name: Unit tests (PHP 7.4 and 8.3)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: bin/test-unit.sh
+
+  phpcs:
+    name: Coding standards
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: bin/phpcs.sh
+
+  integration:
+    name: Integration (${{ matrix.lms }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        lms: [none, tutor, lifterlms, learndash-stub]
+    steps:
+      - uses: actions/checkout@v4
+      - run: bin/test-integration.sh ${{ matrix.lms }}
+
+  zip:
+    name: Build zip
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: bin/build-zip.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: transcodely-zip
+          path: build/transcodely-*.zip

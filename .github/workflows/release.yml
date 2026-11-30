@@ -1,0 +1,32 @@
+name: Release
+
+# Pushing a tag v<version> (matching the plugin header Version) builds the zip
+# and attaches it to a GitHub release. Tags are pushed by a maintainer, by hand.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the tag matches the plugin version
+        run: |
+          version="$(sed -n 's/^ \* Version: *//p' transcodely.php | tr -d '[:space:]')"
+          if [ "v${version}" != "${GITHUB_REF_NAME}" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match plugin Version ${version}" >&2
+            exit 1
+          fi
+      - run: bin/build-zip.sh
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" build/transcodely-*.zip \
+            --title "Transcodely Video ${GITHUB_REF_NAME}" \
+            --notes "Install: Plugins > Add New > Upload Plugin, then choose transcodely-${GITHUB_REF_NAME#v}.zip. See readme.txt for the changelog."
