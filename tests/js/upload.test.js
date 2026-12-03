@@ -110,13 +110,27 @@ test( 'a create that fails on the network is retried with the same key', async (
 } );
 
 test( 'a create that fails upstream (502, 503, 504) is retried with the same key, at most twice', async () => {
-	const upstream = { error: { code: 'transcodely_unavailable', message: 'down', data: { status: 502 } } };
+	const upstream = { error: { code: 'transcodely_unavailable', message: 'down', data: { status: 502, upstream_status: 503, retryable: true } } };
 	const t = setup( { creates: [ upstream, upstream, upstream ] } );
 	await assert.rejects( t.upload( file(), {} ), /down/ );
 	assert.strictEqual( t.creates().length, 3 );
 	const keys = new Set( t.creates().map( ( c ) => c.data.idempotency_key ) );
 	assert.strictEqual( keys.size, 1 );
 	assert.ok( t.delays.length === 2 && t.delays[ 0 ] > 0 && t.delays[ 1 ] > t.delays[ 0 ], 'backs off' );
+} );
+
+test( 'a create answered by a gateway HTML page (invalid_json) is retried with the same key', async () => {
+	const t = setup( { creates: [ { error: { code: 'invalid_json', message: 'The response is not a valid JSON response.' } }, { ok: CREATED } ] } );
+	const result = await t.upload( file(), {} );
+	assert.strictEqual( result.videoId, 'vid_abc' );
+	assert.strictEqual( t.creates().length, 2 );
+	assert.strictEqual( t.creates()[ 0 ].data.idempotency_key, t.creates()[ 1 ].data.idempotency_key );
+} );
+
+test( 'an upstream failure the site marks as not retryable (401, 403, 500 behind a 502) is not retried', async () => {
+	const t = setup( { creates: [ { error: { code: 'transcodely_internal', message: 'boom', data: { status: 502, upstream_status: 500, retryable: false } } } ] } );
+	await assert.rejects( t.upload( file(), {} ), /boom/ );
+	assert.strictEqual( t.creates().length, 1 );
 } );
 
 test( 'a refused create (4xx) is not retried', async () => {

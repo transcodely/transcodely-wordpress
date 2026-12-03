@@ -119,6 +119,29 @@ class Api_Error extends \Exception {
 		} elseif ( $this->http_status >= 400 && $this->http_status < 500 && 401 !== $this->http_status && 403 !== $this->http_status ) {
 			$status = $this->http_status;
 		}
-		return new \WP_Error( 'transcodely_' . $this->error_code, $this->getMessage(), array( 'status' => $status ) );
+		return new \WP_Error(
+			'transcodely_' . $this->error_code,
+			$this->getMessage(),
+			array(
+				'status'          => $status,
+				// What Transcodely itself answered (0 = no answer), and whether trying again can help:
+				// only a network failure or an upstream 502/503/504. A 401, 403 or 500 also becomes a
+				// 502 here, but retrying it would fail the same way.
+				'upstream_status' => $this->http_status,
+				'retryable'       => $this->is_retryable(),
+			)
+		);
+	}
+
+	/**
+	 * Whether the same request may succeed if sent again: no answer at all, or a gateway failure.
+	 *
+	 * @return bool
+	 */
+	public function is_retryable() {
+		if ( 'network_error' === $this->error_code ) {
+			return true;
+		}
+		return in_array( $this->http_status, array( 502, 503, 504 ), true );
 	}
 }

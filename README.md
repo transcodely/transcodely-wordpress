@@ -64,7 +64,7 @@ bin/build-zip.sh                  # build/transcodely-<version>.zip, runtime fil
 bin/plugin-check.sh               # WordPress Plugin Check on the built zip
 ```
 
-Browser tests (Node 22.13+ and Docker; CI runs them on every push):
+Browser tests (Node 22.13+ and Docker; CI runs them on pushes to `main` and on pull requests):
 
 ```bash
 npm ci

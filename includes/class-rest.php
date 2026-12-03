@@ -335,7 +335,20 @@ final class Rest {
 	 * @return string `wpup_` + 40 hex characters.
 	 */
 	public static function upload_idempotency_key( $user_id, $client_key ) {
-		return 'wpup_' . substr( hash_hmac( 'sha256', (int) $user_id . '|' . (string) $client_key, Viewer::salt() ), 0, 40 );
+		return self::compute_upload_idempotency_key( $user_id, $client_key, Viewer::salt() );
+	}
+
+	/**
+	 * The upload Idempotency-Key for a given salt. The HMAC message starts with `upload|` so it
+	 * can never equal the viewer-id HMAC, which uses the same salt.
+	 *
+	 * @param int    $user_id    User id.
+	 * @param string $client_key The browser's key.
+	 * @param string $salt       Site salt.
+	 * @return string `wpup_` + 40 hex characters.
+	 */
+	public static function compute_upload_idempotency_key( $user_id, $client_key, $salt ) {
+		return 'wpup_' . substr( hash_hmac( 'sha256', 'upload|' . (int) $user_id . '|' . (string) $client_key, (string) $salt ), 0, 40 );
 	}
 
 	/**

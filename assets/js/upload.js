@@ -21,9 +21,9 @@
 	var __ = wp.i18n.__;
 	var config = window.transcodelyUploadConfig || {};
 
-	// Retries of the create call after a network failure or a 502/503/504, and their delays.
+	// Retries of the create call after a network failure, an unreadable (gateway) answer, or an
+	// upstream 502/503/504 the site marks retryable, and their delays.
 	var CREATE_RETRY_DELAYS_MS = [ 1000, 3000 ];
-	var RETRYABLE_STATUS = { 502: true, 503: true, 504: true };
 
 	// Idempotency key per upload attempt, kept until that upload succeeds.
 	var attemptKeys = {};
@@ -60,10 +60,12 @@
 		if ( ! error ) {
 			return false;
 		}
-		if ( error.code === 'fetch_error' ) {
+		// No answer, or a gateway's HTML error page instead of JSON: the key makes a retry safe.
+		if ( error.code === 'fetch_error' || error.code === 'invalid_json' ) {
 			return true;
 		}
-		return !! ( error.data && RETRYABLE_STATUS[ error.data.status ] );
+		// The site says whether Transcodely's own failure is worth retrying (network, 502-504).
+		return !! ( error.data && error.data.retryable === true );
 	}
 
 	function wait( ms ) {
