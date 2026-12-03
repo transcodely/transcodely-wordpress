@@ -29,6 +29,8 @@ final class Rest {
 	const PICKER_MAX_PAGES = 3;
 	const ID_REGEX         = 'vid_[A-Za-z0-9_-]{1,40}';
 	const UPLOADS_PREFIX   = 'transcodely_uploads_';
+	const REPLAY_PREFIX    = 'transcodely_upload_replay_';
+	const CLIENT_KEY_REGEX = '/^[A-Za-z0-9_-]{16,64}$/';
 
 	/**
 	 * Hook into WordPress.
@@ -83,31 +85,36 @@ final class Rest {
 				'callback'            => array( __CLASS__, 'create_upload' ),
 				'permission_callback' => array( __CLASS__, 'can_upload' ),
 				'args'                => array(
-					'filename'     => array(
+					'filename'        => array(
 						'type'              => 'string',
 						'required'          => true,
 						'sanitize_callback' => 'sanitize_file_name',
 					),
-					'content_type' => array(
+					'content_type'    => array(
 						'type'              => 'string',
 						'required'          => true,
 						'sanitize_callback' => 'sanitize_text_field',
 					),
-					'size_bytes'   => array(
+					'size_bytes'      => array(
 						'type'     => 'integer',
 						'required' => true,
 						'minimum'  => 1,
 						'maximum'  => Api_Client::MAX_UPLOAD_BYTES,
 					),
-					'title'        => array(
+					'title'           => array(
 						'type'              => 'string',
 						'default'           => '',
 						'sanitize_callback' => 'sanitize_text_field',
 					),
-					'visibility'   => array(
+					'visibility'      => array(
 						'type'    => 'string',
 						'default' => '',
 						'enum'    => array( '', 'public', 'unlisted', 'private' ),
+					),
+					'idempotency_key' => array(
+						'type'              => 'string',
+						'default'           => '',
+						'validate_callback' => array( __CLASS__, 'valid_client_key' ),
 					),
 				),
 			)
@@ -308,8 +315,36 @@ final class Rest {
 	}
 
 	/**
+	 * Validate the browser's idempotency key: empty, or 16 to 64 URL-safe characters.
+	 *
+	 * @param mixed $value Value.
+	 * @return bool
+	 */
+	public static function valid_client_key( $value ) {
+		return is_string( $value ) && ( '' === $value || 1 === preg_match( self::CLIENT_KEY_REGEX, $value ) );
+	}
+
+	/**
+	 * The Idempotency-Key sent to the API for one user's upload attempt.
+	 *
+	 * It is bound to the WordPress user with the site's secret salt, so a browser key copied
+	 * from another user never matches that user's upload (and its upload address).
+	 *
+	 * @param int    $user_id    User id.
+	 * @param string $client_key The browser's key for this attempt.
+	 * @return string `wpup_` + 40 hex characters.
+	 */
+	public static function upload_idempotency_key( $user_id, $client_key ) {
+		return 'wpup_' . substr( hash_hmac( 'sha256', (int) $user_id . '|' . (string) $client_key, Viewer::salt() ), 0, 40 );
+	}
+
+	/**
 	 * POST /uploads — create the video and return the presigned PUT URL.
 	 * The file itself goes from the browser to that URL, never through WordPress.
+	 *
+	 * Retries are safe: the browser sends the same `idempotency_key` for every try of one
+	 * upload, the answer is kept briefly for this user, and the API gets an Idempotency-Key,
+	 * so a lost answer never leaves a second video behind.
 	 *
 	 * @param \WP_REST_Request $request Request.
 	 * @return \WP_REST_Response|\WP_Error
@@ -323,16 +358,39 @@ final class Rest {
 		if ( 1 !== preg_match( '#^(video/[a-z0-9.+-]{1,50}|application/octet-stream)$#', $content_type ) ) {
 			return new \WP_Error( 'transcodely_invalid_content_type', __( 'Only video files can be uploaded to Transcodely.', 'transcodely' ), array( 'status' => 400 ) );
 		}
+		$size_bytes = (int) $request->get_param( 'size_bytes' );
+		$title      = (string) $request->get_param( 'title' );
+		$visibility = (string) $request->get_param( 'visibility' );
+
+		$user_id    = get_current_user_id();
+		$client_key = (string) $request->get_param( 'idempotency_key' );
+		if ( '' === $client_key ) {
+			// An older editor script sends no key: one key per request still costs nothing.
+			$client_key = wp_generate_uuid4();
+		}
+		$api_key     = self::upload_idempotency_key( $user_id, $client_key );
+		$replay_name = self::REPLAY_PREFIX . substr( $api_key, 5 );
+		$fingerprint = md5( (string) wp_json_encode( array( $filename, $content_type, $size_bytes, $title, $visibility ) ) );
+
+		// The browser lost our answer and asks again: give back the same video.
+		$replayed = get_transient( $replay_name );
+		if ( is_array( $replayed ) && isset( $replayed['fingerprint'], $replayed['data'] ) && $fingerprint === $replayed['fingerprint'] && is_array( $replayed['data'] ) ) {
+			self::remember_upload( $user_id, (string) $replayed['data']['video_id'] );
+			return new \WP_REST_Response( $replayed['data'], 201 );
+		}
 
 		try {
-			$response = Api_Client::from_settings()->create_upload(
-				$filename,
-				$content_type,
-				(int) $request->get_param( 'size_bytes' ),
-				(string) $request->get_param( 'title' ),
-				(string) $request->get_param( 'visibility' )
-			);
+			$response = Api_Client::from_settings()->create_upload( $filename, $content_type, $size_bytes, $title, $visibility, $api_key );
 		} catch ( Api_Error $e ) {
+			if ( $e->is_idempotent_replay() ) {
+				// The API created the video on an earlier try but does not send its upload
+				// address again, and this site never received it. The browser starts over.
+				return new \WP_Error(
+					'transcodely_upload_replay_lost',
+					__( 'An earlier try of this upload did not finish. Start the upload again.', 'transcodely' ),
+					array( 'status' => 409 )
+				);
+			}
 			return $e->to_wp_error();
 		}
 		delete_transient( self::CACHE_TRANSIENT );
@@ -342,17 +400,40 @@ final class Rest {
 		if ( 1 !== preg_match( '/^' . self::ID_REGEX . '$/', $video_id ) || '' === $upload_url ) {
 			return ( new Api_Error( 'invalid_response', __( 'Transcodely sent an upload response the plugin could not read.', 'transcodely' ), 200 ) )->to_wp_error();
 		}
-		self::remember_upload( get_current_user_id(), $video_id );
+		self::remember_upload( $user_id, $video_id );
 
-		return new \WP_REST_Response(
-			array(
-				'video_id'          => $video_id,
-				'upload_url'        => $upload_url,
-				'upload_expires_at' => isset( $response['upload_expires_at'] ) ? sanitize_text_field( (string) $response['upload_expires_at'] ) : '',
-				'content_type'      => $content_type,
-			),
-			201
+		$expires_at = isset( $response['upload_expires_at'] ) ? sanitize_text_field( (string) $response['upload_expires_at'] ) : '';
+		$data       = array(
+			'video_id'          => $video_id,
+			'upload_url'        => $upload_url,
+			'upload_expires_at' => $expires_at,
+			'content_type'      => $content_type,
 		);
+		set_transient(
+			$replay_name,
+			array(
+				'fingerprint' => $fingerprint,
+				'data'        => $data,
+			),
+			self::replay_ttl( $expires_at )
+		);
+
+		return new \WP_REST_Response( $data, 201 );
+	}
+
+	/**
+	 * How long a create answer is kept for a retry: until shortly before its upload address
+	 * expires, at most an hour.
+	 *
+	 * @param string $expires_at RFC 3339 expiry of the upload address, or ''.
+	 * @return int Seconds.
+	 */
+	private static function replay_ttl( $expires_at ) {
+		$expires = '' === $expires_at ? false : strtotime( $expires_at );
+		if ( false === $expires ) {
+			return 15 * MINUTE_IN_SECONDS;
+		}
+		return (int) max( MINUTE_IN_SECONDS, min( HOUR_IN_SECONDS, $expires - time() - MINUTE_IN_SECONDS ) );
 	}
 
 	/**

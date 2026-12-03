@@ -95,10 +95,12 @@ class Api_Client {
 	 * @param string $service Service name without package, e.g. `VideoService`.
 	 * @param string $method  Method name, e.g. `List`.
 	 * @param array  $payload Request message as an associative array (snake_case).
+	 * @param string $idempotency_key Optional Idempotency-Key for a write ('' = none). A repeat of the
+	 *                                same call with the same key never runs it twice upstream.
 	 * @return array Decoded response message.
 	 * @throws Api_Error On any failure.
 	 */
-	public function call( $service, $method, array $payload = array() ) {
+	public function call( $service, $method, array $payload = array(), $idempotency_key = '' ) {
 		if ( ! $this->is_configured() ) {
 			throw new Api_Error( 'not_configured', __( 'Add your Transcodely API key on Settings > Transcodely first.', 'transcodely' ), 0 );
 		}
@@ -114,6 +116,12 @@ class Api_Client {
 			'Connect-Protocol-Version' => '1',
 			'User-Agent'               => 'transcodely-wordpress/' . ( defined( 'TRANSCODELY_VERSION' ) ? TRANSCODELY_VERSION : 'dev' ),
 		);
+		if ( '' !== (string) $idempotency_key ) {
+			if ( 1 !== preg_match( '/^[A-Za-z0-9_-]{8,128}$/', (string) $idempotency_key ) ) {
+				throw new Api_Error( 'invalid_argument', __( 'Invalid idempotency key.', 'transcodely' ), 0 );
+			}
+			$headers['Idempotency-Key'] = (string) $idempotency_key;
+		}
 		// An empty PHP array would encode as `[]`; a Connect message must be an object.
 		$body = self::encode( empty( $payload ) ? new \stdClass() : $payload );
 
@@ -125,7 +133,8 @@ class Api_Client {
 		if ( $status < 200 || $status >= 300 ) {
 			list( $code, $message ) = self::parse_error( $status, is_array( $decoded ) ? $decoded : array() );
 			$detail                 = isset( $response['headers']['error-code'] ) && is_string( $response['headers']['error-code'] ) ? $response['headers']['error-code'] : '';
-			throw new Api_Error( $code, $message, $status, $detail );
+			$replay                 = isset( $response['headers']['idempotent-replay'] ) && '1' === $response['headers']['idempotent-replay'];
+			throw new Api_Error( $code, $message, $status, $detail, $replay );
 		}
 		if ( ! is_array( $decoded ) ) {
 			throw new Api_Error( 'invalid_response', __( 'Transcodely sent a response the plugin could not read.', 'transcodely' ), $status );
@@ -171,10 +180,12 @@ class Api_Client {
 	 * @param int         $size_bytes   Size in bytes (<= 5 GiB).
 	 * @param string|null $title        Optional title.
 	 * @param string|null $visibility   Optional `public`, `unlisted` or `private`.
+	 * @param string|null $idempotency_key Optional Idempotency-Key: a retry with the same key and the
+	 *                                     same details never creates a second video.
 	 * @return array{video:array,upload_url:string,upload_expires_at?:string}
 	 * @throws Api_Error On failure.
 	 */
-	public function create_upload( $filename, $content_type, $size_bytes, $title = null, $visibility = null ) {
+	public function create_upload( $filename, $content_type, $size_bytes, $title = null, $visibility = null, $idempotency_key = null ) {
 		$payload = array(
 			'filename'     => (string) $filename,
 			'content_type' => (string) $content_type,
@@ -186,7 +197,7 @@ class Api_Client {
 		if ( null !== $visibility && '' !== $visibility ) {
 			$payload['visibility'] = (string) $visibility;
 		}
-		$response = $this->call( 'VideoService', 'CreateUpload', $payload );
+		$response = $this->call( 'VideoService', 'CreateUpload', $payload, (string) $idempotency_key );
 		if ( empty( $response['upload_url'] ) || empty( $response['video']['id'] ) ) {
 			throw new Api_Error( 'invalid_response', __( 'Transcodely did not return an upload address.', 'transcodely' ), 200 );
 		}

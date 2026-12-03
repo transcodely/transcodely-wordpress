@@ -58,12 +58,18 @@ final class Wp_Transport implements Transport {
 		}
 
 		// CONTRACT-ASSUMPTION: Connect sends error metadata as response headers; Transcodely's
-		// specific error discriminator is `error-code`.
+		// specific error discriminator is `error-code`, and a repeated Idempotency-Key is
+		// flagged with `idempotent-replay` (`1` when the first request finished, `in-flight`
+		// while it runs).
 		$error_code = wp_remote_retrieve_header( $response, 'error-code' );
+		$replay     = wp_remote_retrieve_header( $response, 'idempotent-replay' );
 		return array(
 			'status'  => (int) wp_remote_retrieve_response_code( $response ),
 			'body'    => (string) wp_remote_retrieve_body( $response ),
-			'headers' => array( 'error-code' => is_string( $error_code ) ? $error_code : '' ),
+			'headers' => array(
+				'error-code'        => is_string( $error_code ) ? $error_code : '',
+				'idempotent-replay' => is_string( $replay ) ? $replay : '',
+			),
 		);
 	}
 }

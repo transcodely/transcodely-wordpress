@@ -294,6 +294,114 @@ class RestTest extends Test_Case {
 		$this->assertCount( 1, $this->http_requests );
 	}
 
+	// --- upload idempotency ----------------------------------------------
+
+	const CLIENT_KEY = 'b0b1b2b3b4b5b6b7b8b9babbbcbdbebf';
+
+	private function created_upload( $video_id = 'vid_idempotent0001' ) {
+		return array(
+			'video'             => array( 'id' => $video_id ),
+			'upload_url'        => 'https://storage.example/put/' . $video_id,
+			'upload_expires_at' => gmdate( 'Y-m-d\TH:i:s\Z', time() + HOUR_IN_SECONDS ),
+		);
+	}
+
+	private function sent_idempotency_key( $index ) {
+		$headers = $this->http_requests[ $index ]['args']['headers'];
+		return isset( $headers['Idempotency-Key'] ) ? $headers['Idempotency-Key'] : null;
+	}
+
+	public function test_create_upload_sends_an_idempotency_key_bound_to_the_user() {
+		$this->as_role( 'author' );
+		$this->queue_response( 200, $this->created_upload() );
+		$this->assertSame( 201, $this->dispatch( 'POST', '/uploads', $this->upload_params( array( 'idempotency_key' => self::CLIENT_KEY ) ) )->get_status() );
+		$first = $this->sent_idempotency_key( 0 );
+		$this->assertIsString( $first );
+		$this->assertMatchesRegularExpression( '/^wpup_[0-9a-f]{40}$/', $first );
+		$this->assertStringNotContainsString( self::CLIENT_KEY, $first, 'the browser key is not sent as is' );
+
+		// Another user sending the same browser key gets a different API key, so the API can
+		// never hand one user's upload address to another.
+		$this->as_role( 'author' );
+		$this->queue_response( 200, $this->created_upload( 'vid_idempotent0002' ) );
+		$this->assertSame( 201, $this->dispatch( 'POST', '/uploads', $this->upload_params( array( 'idempotency_key' => self::CLIENT_KEY ) ) )->get_status() );
+		$this->assertNotSame( $first, $this->sent_idempotency_key( 1 ) );
+	}
+
+	public function test_create_upload_without_a_browser_key_still_sends_one() {
+		$this->as_role( 'author' );
+		$this->queue_response( 200, $this->created_upload() );
+		$this->assertSame( 201, $this->dispatch( 'POST', '/uploads', $this->upload_params() )->get_status() );
+		$this->assertMatchesRegularExpression( '/^wpup_[0-9a-f]{40}$/', (string) $this->sent_idempotency_key( 0 ) );
+	}
+
+	/**
+	 * The orphan-video gap: the browser lost the answer to a create call that succeeded and
+	 * tries again. The retry must give back the same video and upload address, and must not
+	 * create a second video.
+	 */
+	public function test_a_retried_create_upload_returns_the_same_video() {
+		$this->as_role( 'author' );
+		$params = $this->upload_params( array( 'idempotency_key' => self::CLIENT_KEY ) );
+		$this->queue_response( 200, $this->created_upload() );
+		$this->queue_response( 200, $this->created_upload( 'vid_secondvideo0001' ) );
+
+		$first  = $this->dispatch( 'POST', '/uploads', $params );
+		$second = $this->dispatch( 'POST', '/uploads', $params );
+
+		$this->assertSame( 201, $first->get_status() );
+		$this->assertSame( 201, $second->get_status() );
+		$this->assertSame( $first->get_data(), $second->get_data() );
+		$this->assertSame( 'vid_idempotent0001', $second->get_data()['video_id'] );
+		$this->assertCount( 1, $this->http_requests, 'one CreateUpload call, so one video' );
+	}
+
+	public function test_a_retry_from_another_user_is_not_served_from_the_first_users_answer() {
+		$this->as_role( 'author' );
+		$this->queue_response( 200, $this->created_upload() );
+		$this->dispatch( 'POST', '/uploads', $this->upload_params( array( 'idempotency_key' => self::CLIENT_KEY ) ) );
+
+		$this->as_role( 'author' );
+		$this->queue_response( 200, $this->created_upload( 'vid_otheruser00001' ) );
+		$response = $this->dispatch( 'POST', '/uploads', $this->upload_params( array( 'idempotency_key' => self::CLIENT_KEY ) ) );
+		$this->assertSame( 'vid_otheruser00001', $response->get_data()['video_id'] );
+		$this->assertCount( 2, $this->http_requests );
+	}
+
+	public function test_the_same_key_with_other_details_goes_to_the_api() {
+		$this->as_role( 'author' );
+		$this->queue_response( 200, $this->created_upload() );
+		$this->dispatch( 'POST', '/uploads', $this->upload_params( array( 'idempotency_key' => self::CLIENT_KEY ) ) );
+		$this->queue_response( 409, array( 'code' => 'already_exists', 'message' => 'Idempotency-Key has been used with a different request body' ) );
+		$response = $this->dispatch( 'POST', '/uploads', $this->upload_params( array( 'idempotency_key' => self::CLIENT_KEY, 'title' => 'Other' ) ) );
+		$this->assertSame( 409, $response->get_status() );
+		$this->assertSame( 'transcodely_already_exists', $response->get_data()['code'] );
+		$this->assertCount( 2, $this->http_requests );
+	}
+
+	public function test_a_replay_the_api_cannot_answer_asks_the_browser_to_start_over() {
+		$this->as_role( 'author' );
+		$this->queue_response(
+			409,
+			array(
+				'code'    => 'already_exists',
+				'message' => 'Idempotency-Key replay: re-fetch the resource',
+			),
+			array( 'idempotent-replay' => '1' )
+		);
+		$response = $this->dispatch( 'POST', '/uploads', $this->upload_params( array( 'idempotency_key' => self::CLIENT_KEY ) ) );
+		$this->assertSame( 409, $response->get_status() );
+		$this->assertSame( 'transcodely_upload_replay_lost', $response->get_data()['code'] );
+	}
+
+	public function test_a_malformed_idempotency_key_is_refused() {
+		$this->as_role( 'author' );
+		foreach ( array( 'short', 'has spaces in it 0123456789', str_repeat( 'a', 65 ) ) as $bad ) {
+			$this->assertSame( 400, $this->dispatch( 'POST', '/uploads', $this->upload_params( array( 'idempotency_key' => $bad ) ) )->get_status(), $bad );
+		}
+		$this->assertCount( 0, $this->http_requests );
+	}
+
 	// --- completion -------------------------------------------------------
 
 	public function test_completion_requires_login() {

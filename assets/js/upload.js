@@ -9,6 +9,10 @@
  * Exposes window.transcodelyUpload.upload( file, options ) -> Promise<{ videoId, status }>.
  * options: { title, visibility, onProgress( percent ), onStage( stage ) }
  *
+ * Step 1 carries an idempotency key. Every try of one upload (the same file with the same
+ * title and visibility, until it succeeds) sends the same key, and failed network or
+ * server answers are retried with it, so a lost answer never creates a second video.
+ *
  * Plain ES5 on purpose: no build step, readable source.
  */
 ( function ( window, wp ) {
@@ -16,6 +20,80 @@
 
 	var __ = wp.i18n.__;
 	var config = window.transcodelyUploadConfig || {};
+
+	// Retries of the create call after a network failure or a 502/503/504, and their delays.
+	var CREATE_RETRY_DELAYS_MS = [ 1000, 3000 ];
+	var RETRYABLE_STATUS = { 502: true, 503: true, 504: true };
+
+	// Idempotency key per upload attempt, kept until that upload succeeds.
+	var attemptKeys = {};
+
+	function randomKey() {
+		var bytes = new Uint8Array( 16 );
+		var hex = '';
+		var i;
+		if ( window.crypto && window.crypto.getRandomValues ) {
+			window.crypto.getRandomValues( bytes );
+		} else {
+			for ( i = 0; i < bytes.length; i++ ) {
+				bytes[ i ] = Math.floor( Math.random() * 256 );
+			}
+		}
+		for ( i = 0; i < bytes.length; i++ ) {
+			hex += ( bytes[ i ] < 16 ? '0' : '' ) + bytes[ i ].toString( 16 );
+		}
+		return hex;
+	}
+
+	function attemptId( file, data ) {
+		return [ file.name, file.size, file.lastModified || 0, data.content_type, data.title, data.visibility ].join( '\n' );
+	}
+
+	function keyFor( id ) {
+		if ( ! attemptKeys[ id ] ) {
+			attemptKeys[ id ] = randomKey();
+		}
+		return attemptKeys[ id ];
+	}
+
+	function isRetryable( error ) {
+		if ( ! error ) {
+			return false;
+		}
+		if ( error.code === 'fetch_error' ) {
+			return true;
+		}
+		return !! ( error.data && RETRYABLE_STATUS[ error.data.status ] );
+	}
+
+	function wait( ms ) {
+		return new Promise( function ( resolve ) {
+			window.setTimeout( resolve, ms );
+		} );
+	}
+
+	// POST /uploads, retried with the same key; one fresh start if the site lost the answer.
+	function createUpload( id, data ) {
+		var retries = 0;
+		var restarted = false;
+
+		function attempt() {
+			data.idempotency_key = keyFor( id );
+			return wp.apiFetch( { path: '/transcodely/v1/uploads', method: 'POST', data: data } ).catch( function ( error ) {
+				if ( error && error.code === 'transcodely_upload_replay_lost' && ! restarted ) {
+					restarted = true;
+					delete attemptKeys[ id ];
+					return attempt();
+				}
+				if ( isRetryable( error ) && retries < CREATE_RETRY_DELAYS_MS.length ) {
+					return wait( CREATE_RETRY_DELAYS_MS[ retries++ ] ).then( attempt );
+				}
+				throw error;
+			} );
+		}
+
+		return attempt();
+	}
 
 	function putFile( url, file, contentType, onProgress ) {
 		return new Promise( function ( resolve, reject ) {
@@ -32,7 +110,9 @@
 				if ( xhr.status >= 200 && xhr.status < 300 ) {
 					resolve();
 				} else {
-					reject( new Error( __( 'The upload was refused by storage (HTTP ', 'transcodely' ) + xhr.status + ').' ) );
+					var refused = new Error( __( 'The upload was refused by storage (HTTP ', 'transcodely' ) + xhr.status + ').' );
+					refused.storageRefused = true;
+					reject( refused );
 				}
 			};
 			xhr.onerror = function () {
@@ -65,19 +145,17 @@
 
 		var contentType = file.type && file.type.indexOf( 'video/' ) === 0 ? file.type : 'application/octet-stream';
 		var videoId = null;
+		var data = {
+			filename: file.name,
+			content_type: contentType,
+			size_bytes: file.size,
+			title: options.title || '',
+			visibility: options.visibility || config.defaultVisibility || ''
+		};
+		var id = attemptId( file, data );
 
 		stage( 'creating' );
-		return wp.apiFetch( {
-			path: '/transcodely/v1/uploads',
-			method: 'POST',
-			data: {
-				filename: file.name,
-				content_type: contentType,
-				size_bytes: file.size,
-				title: options.title || '',
-				visibility: options.visibility || config.defaultVisibility || ''
-			}
-		} )
+		return createUpload( id, data )
 			.then( function ( created ) {
 				videoId = created.video_id;
 				stage( 'uploading' );
@@ -91,10 +169,16 @@
 				} );
 			} )
 			.then( function ( completed ) {
+				// Done: choosing the same file again is a new upload.
+				delete attemptKeys[ id ];
 				stage( 'done' );
 				return { videoId: videoId, status: completed.status };
 			} )
 			.catch( function ( error ) {
+				if ( error && error.storageRefused ) {
+					// The upload address was refused (it may have expired): the next try gets a new one.
+					delete attemptKeys[ id ];
+				}
 				throw new Error( errorMessage( error ) );
 			} );
 	}
