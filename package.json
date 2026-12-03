@@ -1,0 +1,20 @@
+{
+	"name": "transcodely-wordpress-dev",
+	"private": true,
+	"description": "Development tooling for the Transcodely Video plugin (JS unit tests, wp-env browser tests). Never shipped in the plugin zip.",
+	"license": "GPL-2.0-or-later",
+	"engines": {
+		"node": ">=22.13.0"
+	},
+	"scripts": {
+		"test:js": "node --test tests/js/*.test.js",
+		"env:start": "wp-env start",
+		"env:stop": "wp-env stop",
+		"e2e:setup": "wp-env run cli wp transcodely-e2e setup",
+		"test:e2e": "playwright test -c tests/e2e/playwright.config.js"
+	},
+	"devDependencies": {
+		"@playwright/test": "1.65.1",
+		"@wordpress/env": "12.1.0"
+	}
+}

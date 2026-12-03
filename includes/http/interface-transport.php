@@ -26,7 +26,8 @@ interface Transport {
 	 * @param string $body    Request body.
 	 * @param int    $timeout Timeout in seconds.
 	 * @return array{status:int,body:string,headers?:array<string,string>} Response status and body,
-	 *         plus (optionally) response headers with lowercase names. Only `error-code` is read.
+	 *         plus (optionally) response headers with lowercase names. Only `error-code` and
+	 *         `idempotent-replay` are read.
 	 * @throws \Transcodely\WP\Api_Error With code `network_error` when no response arrived.
 	 */
 	public function request( $method, $url, array $headers, $body, $timeout );

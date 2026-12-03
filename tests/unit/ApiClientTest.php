@@ -171,6 +171,44 @@ class ApiClientTest extends TestCase {
 		$this->client()->call( 'VideoService/../Admin', 'List' );
 	}
 
+	public function test_create_upload_sends_the_idempotency_key() {
+		$this->transport->respond( 200, '{"video":{"id":"vid_1"},"upload_url":"https://s.example/put"}' );
+		$this->client()->create_upload( 'a.mp4', 'video/mp4', 1, null, null, 'wpup_0123456789abcdef' );
+		$this->assertSame( 'wpup_0123456789abcdef', $this->transport->requests[0]['headers']['Idempotency-Key'] );
+	}
+
+	public function test_create_upload_without_a_key_sends_no_idempotency_header() {
+		$this->transport->respond( 200, '{"video":{"id":"vid_1"},"upload_url":"https://s.example/put"}' );
+		$this->client()->create_upload( 'a.mp4', 'video/mp4', 1 );
+		$this->assertArrayNotHasKey( 'Idempotency-Key', $this->transport->requests[0]['headers'] );
+	}
+
+	public function test_reads_never_send_an_idempotency_key() {
+		$this->client()->list_videos( 1 );
+		$this->assertArrayNotHasKey( 'Idempotency-Key', $this->transport->requests[0]['headers'] );
+	}
+
+	public function test_an_idempotent_replay_answer_is_recognised() {
+		$this->transport->respond( 409, '{"code":"already_exists","message":"Idempotency-Key replay: re-fetch the resource"}', array( 'idempotent-replay' => '1' ) );
+		try {
+			$this->client()->create_upload( 'a.mp4', 'video/mp4', 1, null, null, 'wpup_0123456789abcdef' );
+			$this->fail( 'expected Api_Error' );
+		} catch ( Api_Error $e ) {
+			$this->assertSame( 'already_exists', $e->get_error_code() );
+			$this->assertTrue( $e->is_idempotent_replay() );
+		}
+	}
+
+	public function test_a_plain_conflict_is_not_a_replay() {
+		$this->transport->respond( 409, '{"code":"already_exists","message":"Idempotency-Key has been used with a different request body"}' );
+		try {
+			$this->client()->create_upload( 'a.mp4', 'video/mp4', 1, null, null, 'wpup_0123456789abcdef' );
+			$this->fail( 'expected Api_Error' );
+		} catch ( Api_Error $e ) {
+			$this->assertFalse( $e->is_idempotent_replay() );
+		}
+	}
+
 	private function catch_error( $video_id ) {
 		try {
 			$this->client()->get_video( $video_id );
