@@ -4,7 +4,7 @@ Tags: video, video hosting, lms, online course, private video
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.1.0
+Stable tag: 0.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -14,7 +14,7 @@ Embed Transcodely-hosted videos, keep private lessons for logged-in students, an
 
 Transcodely Video connects your site to your [Transcodely](https://transcodely.com) account, a video hosting and encoding service. It needs a Transcodely account and an API key.
 
-* **Block and shortcode.** Add the "Transcodely video" block, pick a video from your account (search by title, with thumbnails and durations), or use `[transcodely id="vid_…"]` anywhere shortcodes work.
+* **Block and shortcode.** Add the "Transcodely video" block, pick a video from your account (search by title among your 300 newest videos, with thumbnails and durations), or use `[transcodely id="vid_…"]` anywhere shortcodes work.
 * **Private lessons.** Each embed has an access rule: everyone, logged-in users, users with a capability, or students enrolled in the course. For permitted logged-in visitors the plugin signs a short-lived playback token on your server, so private videos play only for them. To keep the player off other sites, list your domain under allowed embed domains in the Transcodely dashboard. Anonymous visitors never get a token.
 * **Selling access.** Gate a video on a WooCommerce purchase (`access="purchased"`, with a product picker in the block) or an active MemberPress membership (`access="member"`). Only logged-in customers who bought one of the listed products, with an order that is processing or completed and not refunded, get a playback token. Guest orders count only once they are linked to the customer's account (after the customer verifies their email, or by the shop owner). The MemberPress integration is untested against the real plugin: it is built from MemberPress's documentation and tested against a stand-in. We do not process payments; your shop does. A token cannot be revoked one at a time: after a refund no new token is issued, and the current one runs out within its lifetime.
 * **Viewer overlay.** Optionally show a line of text over the video, such as the viewer's email address, as a visible deterrent against sharing. It is not DRM.
@@ -45,7 +45,7 @@ Shortcode attributes:
 
 = Is this ready for production? =
 
-Version 0.1.0 is a beta. It has been installed, activated and exercised in test WordPress sites (7.1.5 on PHP 8.3, 6.4 on PHP 7.4) without a browser, against a local stand-in for the Transcodely API. It has not yet been run against the live Transcodely API or the hosted player, and its editor and upload screens have not been used in a browser. The LearnDash and MemberPress integrations are untested against the real plugins.
+Version 0.1.1 is a beta. It has been installed, activated and exercised in test WordPress sites (7.1.5 on PHP 8.3, 6.4 on PHP 7.4) against a local stand-in for the Transcodely API. Automated browser tests drive the block's settings panel, the video picker, the upload button and the lesson completion script, also against that stand-in. It has not yet been run against the live Transcodely API or the hosted player. The LearnDash and MemberPress integrations are untested against the real plugins.
 
 = Does the plugin contact Transcodely before I enter a key? =
 
@@ -75,7 +75,7 @@ This plugin is an interface to the Transcodely video service, operated by Transc
 
 * When an administrator presses "Test connection": the API key and a request for one video record.
 * When an editor opens the video picker in the block editor: the API key and requests for the app's video list (ids, titles, thumbnails, durations come back).
-* When a user uploads a video: the API key, the file name, content type, size, title and visibility. Transcodely answers with an upload address; the browser then sends the file itself directly to that Transcodely storage address, not through your server. After the upload the plugin tells the API the upload is complete.
+* When a user uploads a video: the API key, the file name, content type, size, title and visibility, and a random request key so that a retried request does not create a second video. Transcodely answers with an upload address; the browser then sends the file itself directly to that Transcodely storage address, not through your server. After the upload the plugin tells the API the upload is complete.
 * When a student finishes a lesson video on a course lesson (Tutor LMS, LifterLMS or LearnDash): the API key, the video id and the student's viewer id, to confirm the completion.
 * When an administrator uses Users > Video progress: the API key, the video id, tag or list of video ids they entered, optional filters (completed, updated after) and export ids. Transcodely answers with viewer ids and progress figures; names are matched on your site and never sent.
 
@@ -88,6 +88,10 @@ Transcodely terms of service: https://transcodely.com/terms
 Transcodely privacy policy: https://transcodely.com/privacy
 
 == Changelog ==
+
+= 0.1.1 =
+* Uploads: every try of one upload sends the same idempotency key, and the browser retries network and server failures with it, so an answer lost on the way back no longer leaves a second, empty video in your Transcodely account. If Transcodely created the video but WordPress never received its answer, and Transcodely does not send that answer again, the upload starts over and the first, empty video stays in your account.
+* Tests: browser tests (wp-env and Playwright) for the block's settings panel, the video picker, the upload button and the lesson completion script; CI also runs the JS tests, Plugin Check and the WooCommerce and MemberPress integration tests.
 
 = 0.1.0 =
 * First release (beta): block and shortcode, access rules, server-signed playback tokens with optional overlay, video picker, browser-direct uploads, Tutor LMS / LifterLMS lesson completion (LearnDash untested), Vimeo embed replacement.

@@ -39,6 +39,8 @@ If `complete_at` is set, the token carries it as the `cmp` claim, so Transcodely
 
 **Media > Transcodely**, and the "Upload to Transcodely" button in the block, send the file from the browser straight to Transcodely storage through a presigned URL. WordPress only asks the API for that URL and then reports the upload as complete, so the file never reaches your host. The maximum file size is 5 GB.
 
+Retries are safe. The browser gives each upload a random key and sends the same key on every try of that upload (same file, title and visibility) until it succeeds; network failures and 502/503/504 answers are retried twice. The site turns that key into an `Idempotency-Key` bound to the WordPress user (HMAC with the site salt) and keeps the create answer for that user until shortly before its upload address expires, so a try whose answer was lost gets the same video back. If Transcodely created the video but the site never received the answer and Transcodely does not send it again (it answers `already_exists` with `idempotent-replay: 1`), the site answers `transcodely_upload_replay_lost` and the browser starts over once with a new key; the first, empty video then stays in the app.
+
 ## Course plugins (lesson completion)
 
 When a logged-in student's player reports `completed`, the browser asks the site to mark the lesson done. The site never trusts that report on its own. It checks four things, and only then calls the course plugin. The student must be logged in. The post must really embed that video, either directly or in a published synced pattern one level deep. The student must pass the embed's own access rule and be enrolled. Finally, Transcodely's `GetViewerProgress` must report the video `completed` for this student's viewer id, with `percent_played` at least the embed's own `complete_at` (default 0.9). Password-protected posts are refused. Repeating a report changes nothing.
@@ -118,7 +120,7 @@ add_filter( 'user_has_cap', function ( $allcaps, $caps, $args, $user ) {
 
 ## Least privilege
 
-Transcodely API keys have **no scopes today**. A key has full access to the app it belongs to: it can read, upload and delete videos. The plugin only reads videos and creates uploads, but that limit is not enforced on the key. So:
+Transcodely API keys have **no scopes today**. A key has full access to the app it belongs to: it can read, upload and delete videos. The plugin only reads videos and viewer progress, creates and completes uploads, and creates progress exports, but that limit is not enforced on the key. So:
 
 - Create a **dedicated key for each site**. Then you can revoke one site's key without touching anything else.
 - Consider a **separate Transcodely app** for the site, so the key cannot reach videos that are not the site's.
@@ -128,7 +130,7 @@ Transcodely API keys have **no scopes today**. A key has full access to the app 
 
 - Tokens are signed on the server at render time (HS256, `ptk_…`). They are signed only for a logged-in user who passes the embed's access rule. Anonymous visitors never get one.
 - The viewer id sent to Transcodely is `wp_` plus 32 hex characters of HMAC-SHA256 of the WordPress user id, keyed with a random site salt stored in `transcodely_viewer_salt`. The email address is never used for it. Rotating WordPress auth salts does not change it. Deleting the plugin, which removes the salt, does.
-- Every admin action checks `manage_options` and a nonce. REST routes check `edit_posts` (picker), `upload_files` (uploads) and login (completion). Cookie-authenticated REST calls need the `X-WP-Nonce` header.
+- Every admin action checks a capability and a nonce: `manage_options` for the settings and the Vimeo tool, and for Users > Video progress `manage_options` unless the `transcodely_progress_capability` filter changes it. REST routes check `edit_posts` (picker), `upload_files` (uploads) and login (completion). Cookie-authenticated REST calls need the `X-WP-Nonce` header.
 - Outbound HTTP goes only through `wp_remote_request`, to the configured API address, with a timeout and no redirects. No request is sent until an API key is saved.
 
 ## Limits

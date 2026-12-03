@@ -13,11 +13,11 @@ Requires WordPress 6.4+ and PHP 7.4+. No runtime dependencies. You need a Transc
 
 ## Status: beta
 
-Version 0.1.0 has not been used on a production site.
+Version 0.1.1 has not been used on a production site.
 
 - **Exercised** (2026-11-30, WordPress 7.1.5 on PHP 8.3 and WordPress 6.4 on PHP 7.4, driven with WP-CLI and plain HTTP requests, no browser): installing the release zip, activation, every admin page, saving settings, Test connection, block and shortcode output, token signing, the REST routes, the Video progress page, the Vimeo tool (dry run, apply, undo), deactivation and uninstall. `debug.log` stayed empty. API calls in that run went to a local stand-in that answers in the shapes of the Transcodely API definitions, not to the live API.
-- **Automated tests**: unit tests on PHP 7.4 and 8.3, and WordPress integration tests with the real Tutor LMS 4.2.3, LifterLMS 11.1.1 and WooCommerce 11.3.1 plugins.
-- **Not exercised yet**: the live Transcodely API, playback in the hosted player with a token from this plugin, and anything in a browser (the block editor panel, the video picker, the upload button, the completion script on a lesson page).
+- **Automated tests**: unit tests on PHP 7.4 and 8.3, WordPress integration tests with the real Tutor LMS 4.2.3, LifterLMS 11.1.1 and WooCommerce 11.3.1 plugins, and browser tests (wp-env + Playwright, Chromium) of the block editor panel, the video picker, the upload button and the completion script on a LifterLMS lesson. The browser tests answer the Transcodely API, the player and storage with local stand-ins.
+- **Not exercised yet**: the live Transcodely API, and playback in the hosted player with a token from this plugin.
 - **LearnDash and MemberPress** are commercial plugins. Their integrations are written from documentation and tested only against stand-ins, never against the real plugins.
 
 Please report problems in this repository's issues.
@@ -59,10 +59,22 @@ All tooling runs in Docker; PHP is not needed on the host.
 bin/test-unit.sh                  # PHPUnit, pure PHP, on PHP 7.4 and 8.3
 bin/test-integration.sh none      # WordPress test library + MariaDB (see docs/reference.md for the other modes)
 bin/phpcs.sh                      # WordPress Coding Standards + PHPCompatibilityWP
-node --test tests/js/*.test.js    # player bridge in a fake browser
+node --test tests/js/*.test.js    # player bridge and upload helper in a fake browser
 bin/build-zip.sh                  # build/transcodely-<version>.zip, runtime files only
 bin/plugin-check.sh               # WordPress Plugin Check on the built zip
 ```
+
+Browser tests (Node 22.13+ and Docker; CI runs them on every push):
+
+```bash
+npm ci
+npx playwright install chromium
+npx wp-env start                                 # WordPress + this plugin + LifterLMS
+npx wp-env run cli wp transcodely-e2e setup      # local API stand-in, a student and a lesson
+npx playwright test -c tests/e2e/playwright.config.js
+```
+
+The stand-in lives in `tests/e2e/mu-plugin/` and is mapped into wp-env only; nothing in `tests/` is shipped.
 
 ## License
 

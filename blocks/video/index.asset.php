@@ -11,5 +11,5 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 return array(
 	'dependencies' => array( 'wp-blocks', 'wp-element', 'wp-components', 'wp-block-editor', 'wp-api-fetch', 'wp-i18n', 'transcodely-upload' ),
-	'version'      => '0.1.0',
+	'version'      => '0.1.1',
 );

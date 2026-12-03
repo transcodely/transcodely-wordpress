@@ -18,15 +18,26 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - run: bin/test-unit.sh
+
+  js:
+    name: JS unit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: node --test tests/js/*.test.js
 
   phpcs:
     name: Coding standards
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - run: bin/phpcs.sh
 
   integration:
@@ -36,19 +47,58 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lms: [none, tutor, lifterlms, learndash-stub]
+        lms: [none, tutor, lifterlms, learndash-stub, woocommerce, woocommerce-legacy, memberpress-stub]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - run: bin/test-integration.sh ${{ matrix.lms }}
+
+  plugin-check:
+    name: Plugin Check (wordpress.org)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - run: bin/plugin-check.sh
+
+  e2e:
+    name: Browser tests (wp-env + Playwright)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+      - name: Start WordPress (wp-env) with the plugin and LifterLMS
+        run: npx wp-env start
+      - name: Configure the plugin against the local API stand-in and create a lesson
+        run: npx wp-env run cli wp transcodely-e2e setup
+      - name: Playwright
+        run: npx playwright test -c tests/e2e/playwright.config.js
+      - name: WordPress logs
+        if: failure()
+        run: npx wp-env logs development --watch=false || true
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
 
   zip:
     name: Build zip
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - run: bin/build-zip.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: transcodely-zip
           path: build/transcodely-*.zip
