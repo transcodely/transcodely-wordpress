@@ -140,9 +140,11 @@ add_filter(
 				if ( '' !== $key ) {
 					$state['by_key'][ $key ] = $created;
 				}
-				// A title starting with "flaky": the video is created, then the answer is lost once.
-				if ( 0 === strpos( (string) ( $body['title'] ?? '' ), 'flaky' ) && empty( $state['flaked'][ $key ] ) ) {
-					$state['flaked'][ $key ] = true;
+				// A title starting with "flaky": the video is created, then the answer is lost once
+				// per upload (per title, not per key: a fresh-key restart of that upload is answered).
+				$title = (string) ( $body['title'] ?? '' );
+				if ( 0 === strpos( $title, 'flaky' ) && empty( $state['flaked'][ $title ] ) ) {
+					$state['flaked'][ $title ] = true;
 					$answer                  = transcodely_e2e_answer(
 						503,
 						array(
