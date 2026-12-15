@@ -27,7 +27,7 @@ Please report problems in this repository's issues.
 
 The plugin is not in the wordpress.org directory. Install it from a zip:
 
-1. Download `transcodely-<version>.zip` from this repository's [Releases](../../releases) page, or build it yourself with `bin/build-zip.sh` (needs only `bash` and `zip`).
+1. Download `transcodely-video-<version>.zip` from this repository's [Releases](../../releases) page, or build it yourself with `bin/build-zip.sh` (needs only `bash` and `zip`).
 2. In WordPress, go to **Plugins > Add New > Upload Plugin**, choose the zip, install and activate.
 3. In the Transcodely dashboard, create an API key for this site only. API keys have full access to their app, so a key of its own can be revoked on its own.
 4. Go to **Settings > Transcodely**, paste the key, save, and press **Test connection**.
@@ -61,7 +61,7 @@ bin/test-unit.sh                  # PHPUnit, pure PHP, on PHP 7.4 and 8.3
 bin/test-integration.sh none      # WordPress test library + MariaDB (see docs/reference.md for the other modes)
 bin/phpcs.sh                      # WordPress Coding Standards + PHPCompatibilityWP
 node --test tests/js/*.test.js    # player bridge and upload helper in a fake browser
-bin/build-zip.sh                  # build/transcodely-<version>.zip, runtime files only
+bin/build-zip.sh                  # build/transcodely-video-<version>.zip, runtime files only
 bin/plugin-check.sh               # WordPress Plugin Check on the built zip
 ```
 

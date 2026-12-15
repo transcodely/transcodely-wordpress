@@ -39,7 +39,7 @@ Shortcode attributes:
 
 == Installation ==
 
-1. In WordPress, go to Plugins > Add New, search for "Transcodely", install Transcodely Video and activate it. (Or download `transcodely-<version>.zip` from the releases page of https://github.com/transcodely/transcodely-wordpress and upload it under Plugins > Add New > Upload Plugin.)
+1. In WordPress, go to Plugins > Add New, search for "Transcodely", install Transcodely Video and activate it. (Or download `transcodely-video-<version>.zip` from the releases page of https://github.com/transcodely/transcodely-wordpress and upload it under Plugins > Add New > Upload Plugin.)
 2. In the Transcodely dashboard, create an API key for this site. API keys have full access to their app, so make one only for this site; then you can revoke it on its own.
 3. Go to Settings > Transcodely, paste the API key, and save. Press "Test connection".
 4. For private videos: create a playback signing key in the Transcodely dashboard (on your app's page, under "Playback signing keys") and paste its id and secret into Settings > Transcodely. If you limit allowed embed domains in the dashboard, add this site's domain.

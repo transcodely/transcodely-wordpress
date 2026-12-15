@@ -174,7 +174,7 @@ bin/test-integration.sh woocommerce-legacy # ... the same with posts-table order
 bin/test-integration.sh memberpress-stub # ... with the MemberPress stub
 TRANSCODELY_IT_PHP=7.4 bin/test-integration.sh <mode> # the same on PHP 7.4 (local php:7.4-cli + mysqli image)
 bin/phpcs.sh                           # WordPress Coding Standards + PHPCompatibilityWP (7.4+)
-bin/build-zip.sh                       # build/transcodely-<version>.zip, runtime files only
+bin/build-zip.sh                       # build/transcodely-video-<version>.zip, runtime files only
 bin/plugin-check.sh                    # wordpress.org Plugin Check on the built zip (fails on any ERROR)
 node --test tests/js/*.test.js         # player bridge in a fake browser
 ```
