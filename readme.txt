@@ -49,7 +49,7 @@ Shortcode attributes:
 
 = Is this ready for production? =
 
-Version 0.1.2 is a beta. It has been installed, activated and exercised in test WordPress sites (7.2 on PHP 8.3 and PHP 7.4, 7.1.5 on PHP 8.3, 6.4 on PHP 7.4) against a local stand-in for the Transcodely API. Automated browser tests drive the block's settings panel, the video picker, the upload button and the lesson completion script, also against that stand-in. It has not yet been run against the live Transcodely API or the hosted player. The LearnDash and MemberPress integrations are untested against the real plugins.
+Version 0.1.2 is a beta. It has been installed, activated and exercised in test WordPress sites (7.2 on PHP 8.3 and PHP 7.4, 7.1.5 on PHP 8.3, 6.4 on PHP 7.4). Its working API calls went to a local stand-in for the Transcodely API; the live API has only been called with an invalid key, to check that errors are shown plainly. Automated browser tests drive the block's settings panel, the video picker, the upload button and the lesson completion script, also against that stand-in. It has not yet been run with a working key against the live Transcodely API, and playback in the hosted player with a token from this plugin has not been tested. The LearnDash and MemberPress integrations are untested against the real plugins.
 
 = Does the plugin contact Transcodely before I enter a key? =
 
