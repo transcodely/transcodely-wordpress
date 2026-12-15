@@ -74,15 +74,16 @@ This plugin is an interface to the Transcodely video service, operated by Transc
 **Transcodely API, `https://api.transcodely.com`** (or the API address set on Settings > Transcodely), called from your web server:
 
 * When an administrator presses "Test connection": the API key and a request for one video record.
-* When an editor opens the video picker in the block editor: the API key and requests for the app's video list (ids, titles, thumbnails, durations come back).
+* When an editor opens the video picker in the block editor: the API key and requests for the app's video list (ids, titles, thumbnail addresses, durations come back). The editor's browser then loads those thumbnails from the addresses Transcodely gave.
 * When a user uploads a video: the API key, the file name, content type, size, title and visibility, and a random request key so that a retried request does not create a second video. Transcodely answers with an upload address; the browser then sends the file itself directly to that Transcodely storage address, not through your server. After the upload the plugin tells the API the upload is complete.
 * When a student finishes a lesson video on a course lesson (Tutor LMS, LifterLMS or LearnDash): the API key, the video id and the student's viewer id, to confirm the completion.
-* When an administrator uses Users > Video progress: the API key, the video id, tag or list of video ids they entered, optional filters (completed, updated after) and export ids. Transcodely answers with viewer ids and progress figures; names are matched on your site and never sent.
+* When an administrator uses Users > Video progress: the API key, the video id, tag or list of video ids they entered, optional filters (completed, updated after) and export ids. Transcodely answers with viewer ids and progress figures; names are matched on your site and never sent. Downloading a CSV export sends the administrator's browser to a short-lived Transcodely storage address for that file.
 
 **Transcodely player, `https://play.transcodely.com`** (or the player address set on Settings > Transcodely), loaded by your visitors' browsers:
 
 * Every page with an embed loads the player page for that video in an iframe. The browser sends the video id and, for permitted logged-in visitors, a playback token. The token contains the video id, an expiry time, an opaque viewer id (a salted hash of the WordPress user id, never the email address or name), the embed's completion threshold if you set one, and, only if you turn on the overlay, the overlay text you configured (by default the visitor's email address).
 * On course lessons, for logged-in students, the page also loads the player script `player.v1.js` from this host so the plugin can learn when the lesson video has been played. The player reports playback progress for the viewer id to Transcodely.
+* The player page is served by Transcodely and loads its own resources; Transcodely's privacy policy describes them and the playback data it records.
 
 Transcodely terms of service: https://transcodely.com/terms
 Transcodely privacy policy: https://transcodely.com/privacy
