@@ -1,6 +1,6 @@
 === Transcodely Video ===
 Contributors: transcodely
-Tags: video, video hosting, lms, online course, private video
+Tags: video hosting, video player, online courses, lms, private video
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
@@ -8,11 +8,15 @@ Stable tag: 0.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Embed Transcodely-hosted videos, keep private lessons for logged-in students, and mark course lessons complete when the video has been played.
+Video hosting for online courses: an adaptive HLS player, private lessons for enrolled students, and lesson completion when the video is played.
 
 == Description ==
 
-Transcodely Video connects your site to your [Transcodely](https://transcodely.com) account, a video hosting and encoding service. It needs a Transcodely account and an API key.
+Transcodely Video brings video hosting to WordPress for people who teach and sell with video. Upload your video lessons to [Transcodely](https://transcodely.com) without leaving WordPress, embed them with a block or a shortcode, and they play in an adaptive streaming (HLS) player that picks the quality each viewer's connection can carry. Private lessons play only for the students you allow, and Tutor LMS or LifterLMS lessons are marked complete once the video has been played.
+
+Moving your course videos off Vimeo? The plugin swaps the Vimeo embeds already in your posts and lessons for Transcodely videos, with a preview first and an undo.
+
+The plugin is free. It connects your site to your Transcodely account, a video hosting and encoding service with its own usage-based [pricing](https://transcodely.com/pricing), and needs a Transcodely account and an API key.
 
 * **Block and shortcode.** Add the "Transcodely video" block, pick a video from your account (search by title among your 300 newest videos, with thumbnails and durations), or use `[transcodely id="vid_…"]` anywhere shortcodes work.
 * **Private lessons.** Each embed has an access rule: everyone, logged-in users, users with a capability, or students enrolled in the course. For permitted logged-in visitors the plugin signs a short-lived playback token on your server, so private videos play only for them. To keep the player off other sites, list your domain under allowed embed domains in the Transcodely dashboard. Anonymous visitors never get a token.
@@ -20,8 +24,8 @@ Transcodely Video connects your site to your [Transcodely](https://transcodely.c
 * **Viewer overlay.** Optionally show a line of text over the video, such as the viewer's email address, as a visible deterrent against sharing. It is not DRM.
 * **Course progress.** With Tutor LMS or LifterLMS, a lesson is marked complete when the student has played the video in the player. The plugin confirms the completion with Transcodely on the server before recording it, so one student cannot complete a lesson for another and a browser report alone is not enough. It records what the player played; it is not proof that a person was looking at the screen. A LearnDash integration is included but is untested against the real plugin: it is built from LearnDash's documentation and tested against a stand-in.
 * **Video progress.** Users > Video progress lists every viewer of a video with the percent played and completion, sums up a course (a tag on your Transcodely videos), and exports a CSV. Names are matched on your site only: Transcodely holds one-way viewer ids, never names or email addresses. A viewer is matched once they have opened a page with a video since this version was installed; until then their id is shown as it is.
-* **Uploads that skip your host.** "Upload to Transcodely" sends the file from your browser straight to Transcodely storage. Large files never pass through, or fill up, your WordPress hosting.
-* **Replace Vimeo embeds.** After importing from Vimeo, upload the mapping file under Tools > Replace Vimeo embeds: preview the posts that would change, apply, and undo. Originals are kept as post revisions.
+* **Uploads that skip your host.** "Upload to Transcodely" sends the file, up to 5 GB, from your browser straight to Transcodely storage. Large files never pass through, or fill up, your WordPress hosting.
+* **Replace Vimeo embeds.** Under Tools > Replace Vimeo embeds, upload a mapping file of Vimeo ids and Transcodely video ids (CSV or JSON: the file a Transcodely Vimeo import produces, or one you write yourself with the columns `source_id` and `video_id`). Preview the posts that would change, apply, and undo. Originals are kept as post revisions. Vimeo block embeds, Vimeo links on their own line, `[embed]` and `[vimeo]` shortcodes and Vimeo player iframes are recognised.
 
 Shortcode attributes:
 
@@ -35,7 +39,7 @@ Shortcode attributes:
 
 == Installation ==
 
-1. Download `transcodely-<version>.zip` from the releases page of https://github.com/transcodely/transcodely-wordpress, upload it under Plugins > Add New > Upload Plugin, and activate it.
+1. In WordPress, go to Plugins > Add New, search for "Transcodely", install Transcodely Video and activate it. (Or download `transcodely-<version>.zip` from the releases page of https://github.com/transcodely/transcodely-wordpress and upload it under Plugins > Add New > Upload Plugin.)
 2. In the Transcodely dashboard, create an API key for this site. API keys have full access to their app, so make one only for this site; then you can revoke it on its own.
 3. Go to Settings > Transcodely, paste the API key, and save. Press "Test connection".
 4. For private videos: create a playback signing key in the Transcodely dashboard (on your app's page, under "Playback signing keys") and paste its id and secret into Settings > Transcodely. If you limit allowed embed domains in the dashboard, add this site's domain.
@@ -45,7 +49,7 @@ Shortcode attributes:
 
 = Is this ready for production? =
 
-Version 0.1.1 is a beta. It has been installed, activated and exercised in test WordPress sites (7.1.5 on PHP 8.3, 6.4 on PHP 7.4) against a local stand-in for the Transcodely API. Automated browser tests drive the block's settings panel, the video picker, the upload button and the lesson completion script, also against that stand-in. It has not yet been run against the live Transcodely API or the hosted player. The LearnDash and MemberPress integrations are untested against the real plugins.
+Version 0.1.1 is a beta. It has been installed, activated and exercised in test WordPress sites (7.2 on PHP 8.3 and PHP 7.4, 7.1.5 on PHP 8.3, 6.4 on PHP 7.4) against a local stand-in for the Transcodely API. Automated browser tests drive the block's settings panel, the video picker, the upload button and the lesson completion script, also against that stand-in. It has not yet been run against the live Transcodely API or the hosted player. The LearnDash and MemberPress integrations are untested against the real plugins.
 
 = Does the plugin contact Transcodely before I enter a key? =
 
@@ -87,6 +91,15 @@ This plugin is an interface to the Transcodely video service, operated by Transc
 
 Transcodely terms of service: https://transcodely.com/terms
 Transcodely privacy policy: https://transcodely.com/privacy
+
+== Screenshots ==
+
+1. The Transcodely video block in the editor: pick a video from your account and choose who may play it.
+2. A private lesson playing for an enrolled student.
+3. Settings > Transcodely: API key, playback signing key and viewer overlay.
+4. Users > Video progress: percent played and completion for each viewer, with CSV export.
+5. Tools > Replace Vimeo embeds: the preview before any post changes.
+6. Media > Transcodely: uploading a video from WordPress straight to Transcodely.
 
 == Changelog ==
 
