@@ -49,7 +49,7 @@ Version 0.1.1 is a beta. It has been installed, activated and exercised in test 
 
 = Does the plugin contact Transcodely before I enter a key? =
 
-No. Nothing is sent anywhere until you save an API key. See "External services" below.
+Your server sends nothing to Transcodely until an administrator saves an API key. Visitors' browsers contact the Transcodely player only on pages where someone has added a Transcodely video, which works for public videos without a key. See "External services" below.
 
 = Can visitors see my API key or signing secret? =
 
@@ -69,7 +69,7 @@ They stay in your Transcodely account. Uninstalling removes only the plugin's se
 
 == External services ==
 
-This plugin is an interface to the Transcodely video service, operated by Transcodely. It sends data to two Transcodely hosts, only after an administrator has saved an API key.
+This plugin is an interface to the Transcodely video service, operated by Transcodely. Your web server calls the Transcodely API only after an administrator has saved an API key. Visitors' browsers load the Transcodely player only on pages that contain a Transcodely video.
 
 **Transcodely API, `https://api.transcodely.com`** (or the API address set on Settings > Transcodely), called from your web server:
 

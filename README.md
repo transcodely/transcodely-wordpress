@@ -49,7 +49,7 @@ Everything else is in [docs/reference.md](docs/reference.md): settings, each acc
 
 ## What leaves your site
 
-Nothing is sent anywhere until an administrator saves an API key. After that the plugin talks to the Transcodely API from your server, and visitors' browsers load the Transcodely player. `readme.txt` lists exactly what is sent ("External services").
+Your server sends nothing to Transcodely until an administrator saves an API key; after that the plugin talks to the Transcodely API from your server. Visitors' browsers load the Transcodely player on pages that contain a Transcodely video, which works for public videos even without a key. `readme.txt` lists exactly what is sent ("External services").
 
 ## Development
 
