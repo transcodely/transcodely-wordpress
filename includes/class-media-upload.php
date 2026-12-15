@@ -52,7 +52,7 @@ final class Media_Upload {
 				'defaultVisibility' => Settings::signing_configured() ? 'private' : 'unlisted',
 			)
 		);
-		wp_set_script_translations( self::UPLOAD_SCRIPT, 'transcodely' );
+		wp_set_script_translations( self::UPLOAD_SCRIPT, 'transcodely-video' );
 	}
 
 	/**
@@ -60,8 +60,8 @@ final class Media_Upload {
 	 */
 	public static function add_page() {
 		add_media_page(
-			__( 'Upload to Transcodely', 'transcodely' ),
-			__( 'Transcodely', 'transcodely' ),
+			__( 'Upload to Transcodely', 'transcodely-video' ),
+			__( 'Transcodely', 'transcodely-video' ),
 			'upload_files',
 			self::PAGE_SLUG,
 			array( __CLASS__, 'render_page' )
@@ -85,7 +85,7 @@ final class Media_Upload {
 			TRANSCODELY_VERSION,
 			true
 		);
-		wp_set_script_translations( self::PAGE_SCRIPT, 'transcodely' );
+		wp_set_script_translations( self::PAGE_SCRIPT, 'transcodely-video' );
 	}
 
 	/**
@@ -93,47 +93,47 @@ final class Media_Upload {
 	 */
 	public static function render_page() {
 		if ( ! current_user_can( 'upload_files' ) ) {
-			wp_die( esc_html__( 'You do not have permission to upload files.', 'transcodely' ), 403 );
+			wp_die( esc_html__( 'You do not have permission to upload files.', 'transcodely-video' ), 403 );
 		}
 		$configured = '' !== Settings::api_key();
 		$default    = Settings::signing_configured() ? 'private' : 'unlisted';
 		?>
 		<div class="wrap">
-			<h1><?php esc_html_e( 'Upload to Transcodely', 'transcodely' ); ?></h1>
+			<h1><?php esc_html_e( 'Upload to Transcodely', 'transcodely-video' ); ?></h1>
 			<?php if ( ! $configured ) : ?>
 				<div class="notice notice-warning"><p>
-					<?php esc_html_e( 'Add your Transcodely API key on Settings > Transcodely before uploading.', 'transcodely' ); ?>
+					<?php esc_html_e( 'Add your Transcodely API key on Settings > Transcodely before uploading.', 'transcodely-video' ); ?>
 				</p></div>
 			<?php else : ?>
-				<p><?php esc_html_e( 'The file goes from your browser straight to Transcodely storage. It is not uploaded to this WordPress site, so large files do not use your hosting space.', 'transcodely' ); ?></p>
+				<p><?php esc_html_e( 'The file goes from your browser straight to Transcodely storage. It is not uploaded to this WordPress site, so large files do not use your hosting space.', 'transcodely-video' ); ?></p>
 				<form id="transcodely-upload-form">
 					<table class="form-table" role="presentation">
 						<tr>
-							<th scope="row"><label for="transcodely-upload-file"><?php esc_html_e( 'Video file', 'transcodely' ); ?></label></th>
+							<th scope="row"><label for="transcodely-upload-file"><?php esc_html_e( 'Video file', 'transcodely-video' ); ?></label></th>
 							<td><input type="file" id="transcodely-upload-file" accept="video/*" required /></td>
 						</tr>
 						<tr>
-							<th scope="row"><label for="transcodely-upload-title"><?php esc_html_e( 'Title', 'transcodely' ); ?></label></th>
+							<th scope="row"><label for="transcodely-upload-title"><?php esc_html_e( 'Title', 'transcodely-video' ); ?></label></th>
 							<td><input type="text" id="transcodely-upload-title" class="regular-text" maxlength="255" /></td>
 						</tr>
 						<tr>
-							<th scope="row"><label for="transcodely-upload-visibility"><?php esc_html_e( 'Visibility', 'transcodely' ); ?></label></th>
+							<th scope="row"><label for="transcodely-upload-visibility"><?php esc_html_e( 'Visibility', 'transcodely-video' ); ?></label></th>
 							<td>
 								<select id="transcodely-upload-visibility">
-									<option value="private" <?php selected( $default, 'private' ); ?>><?php esc_html_e( 'Private (plays only with a playback token from this site)', 'transcodely' ); ?></option>
-									<option value="unlisted" <?php selected( $default, 'unlisted' ); ?>><?php esc_html_e( 'Unlisted (anyone with the link)', 'transcodely' ); ?></option>
-									<option value="public"><?php esc_html_e( 'Public', 'transcodely' ); ?></option>
+									<option value="private" <?php selected( $default, 'private' ); ?>><?php esc_html_e( 'Private (plays only with a playback token from this site)', 'transcodely-video' ); ?></option>
+									<option value="unlisted" <?php selected( $default, 'unlisted' ); ?>><?php esc_html_e( 'Unlisted (anyone with the link)', 'transcodely-video' ); ?></option>
+									<option value="public"><?php esc_html_e( 'Public', 'transcodely-video' ); ?></option>
 								</select>
 								<?php if ( ! Settings::signing_configured() ) : ?>
-									<p class="description"><?php esc_html_e( 'Private videos need a playback signing key on Settings > Transcodely.', 'transcodely' ); ?></p>
+									<p class="description"><?php esc_html_e( 'Private videos need a playback signing key on Settings > Transcodely.', 'transcodely-video' ); ?></p>
 								<?php endif; ?>
 							</td>
 						</tr>
 					</table>
-					<p><button type="submit" class="button button-primary" id="transcodely-upload-submit"><?php esc_html_e( 'Upload', 'transcodely' ); ?></button></p>
+					<p><button type="submit" class="button button-primary" id="transcodely-upload-submit"><?php esc_html_e( 'Upload', 'transcodely-video' ); ?></button></p>
 					<p><progress id="transcodely-upload-progress" max="100" value="0" hidden></progress> <span id="transcodely-upload-status" role="status" aria-live="polite"></span></p>
 					<p id="transcodely-upload-result" hidden>
-						<label for="transcodely-upload-shortcode"><?php esc_html_e( 'Shortcode:', 'transcodely' ); ?></label>
+						<label for="transcodely-upload-shortcode"><?php esc_html_e( 'Shortcode:', 'transcodely-video' ); ?></label>
 						<input type="text" id="transcodely-upload-shortcode" class="regular-text code" readonly />
 					</p>
 				</form>

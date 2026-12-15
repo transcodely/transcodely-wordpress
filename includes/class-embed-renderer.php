@@ -70,7 +70,7 @@ final class Embed_Renderer {
 
 		if ( '' === $atts['id'] ) {
 			if ( current_user_can( 'edit_posts' ) ) {
-				return '<div class="transcodely-embed transcodely-embed--error"><p>' . esc_html__( 'Transcodely: this embed has no valid video id (it should look like vid_…).', 'transcodely' ) . '</p></div>';
+				return '<div class="transcodely-embed transcodely-embed--error"><p>' . esc_html__( 'Transcodely: this embed has no valid video id (it should look like vid_…).', 'transcodely-video' ) . '</p></div>';
 			}
 			return '';
 		}
@@ -80,8 +80,8 @@ final class Embed_Renderer {
 		if ( Access::LOGIN_REQUIRED === $decision ) {
 			$return_to = $post_id > 0 ? get_permalink( $post_id ) : home_url( '/' );
 			return '<div class="transcodely-embed transcodely-embed--locked"><p>'
-				. esc_html__( 'Please log in to watch this video.', 'transcodely' )
-				. ' <a href="' . esc_url( wp_login_url( is_string( $return_to ) ? $return_to : '' ) ) . '">' . esc_html__( 'Log in', 'transcodely' ) . '</a></p></div>';
+				. esc_html__( 'Please log in to watch this video.', 'transcodely-video' )
+				. ' <a href="' . esc_url( wp_login_url( is_string( $return_to ) ? $return_to : '' ) ) . '">' . esc_html__( 'Log in', 'transcodely-video' ) . '</a></p></div>';
 		}
 		if ( Access::ALLOW !== $decision ) {
 			return self::denied_html( $atts, $post_id );
@@ -93,7 +93,7 @@ final class Embed_Renderer {
 		}
 
 		$src   = Player::embed_url( Settings::player_base_url(), $atts['id'], $token, $atts['complete_at'] );
-		$title = '' !== $atts['title'] ? $atts['title'] : __( 'Video', 'transcodely' );
+		$title = '' !== $atts['title'] ? $atts['title'] : __( 'Video', 'transcodely-video' );
 
 		if ( $user_id > 0 && $post_id > 0 && null !== Access::adapter_for_post( $post_id ) ) {
 			self::enqueue_bridge();
@@ -125,7 +125,7 @@ final class Embed_Renderer {
 		$rule = Access::resolve_rule( $atts['access'], (int) $post_id );
 		$link = '';
 		if ( Access::PURCHASED === $rule ) {
-			$text = __( 'This video is for customers who bought it.', 'transcodely' );
+			$text = __( 'This video is for customers who bought it.', 'transcodely-video' );
 			if ( ! empty( $atts['products'] ) && function_exists( 'wc_get_product' ) ) {
 				$product = wc_get_product( $atts['products'][0] );
 				if ( $product && 'publish' === $product->get_status() ) {
@@ -133,9 +133,9 @@ final class Embed_Renderer {
 				}
 			}
 		} elseif ( Access::MEMBER === $rule ) {
-			$text = __( 'This video is for members.', 'transcodely' );
+			$text = __( 'This video is for members.', 'transcodely-video' );
 		} else {
-			$text = __( 'You do not have access to this lesson.', 'transcodely' );
+			$text = __( 'You do not have access to this lesson.', 'transcodely-video' );
 		}
 		/**
 		 * Filter the text shown to a logged-in visitor who may not watch an embed (plain text).
@@ -146,7 +146,7 @@ final class Embed_Renderer {
 		 */
 		$text = (string) apply_filters( 'transcodely_denied_message', $text, $rule, (int) $post_id );
 		return '<div class="transcodely-embed transcodely-embed--denied"><p>' . esc_html( $text )
-			. ( '' !== $link ? ' <a href="' . esc_url( $link ) . '">' . esc_html__( 'See the product', 'transcodely' ) . '</a>' : '' )
+			. ( '' !== $link ? ' <a href="' . esc_url( $link ) . '">' . esc_html__( 'See the product', 'transcodely-video' ) . '</a>' : '' )
 			. '</p></div>';
 	}
 

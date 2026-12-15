@@ -39,7 +39,7 @@ class UninstallTest extends Test_Case {
 		}
 
 		if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
-			define( 'WP_UNINSTALL_PLUGIN', 'transcodely/transcodely.php' );
+			define( 'WP_UNINSTALL_PLUGIN', 'transcodely-video/transcodely.php' );
 		}
 		include dirname( __DIR__, 2 ) . '/uninstall.php';
 

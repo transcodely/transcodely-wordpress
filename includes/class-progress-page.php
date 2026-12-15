@@ -72,8 +72,8 @@ final class Progress_Page {
 	 */
 	public static function add_menu() {
 		add_users_page(
-			__( 'Video progress', 'transcodely' ),
-			__( 'Video progress', 'transcodely' ),
+			__( 'Video progress', 'transcodely-video' ),
+			__( 'Video progress', 'transcodely-video' ),
 			self::capability(),
 			self::SLUG,
 			array( __CLASS__, 'render' )
@@ -87,7 +87,7 @@ final class Progress_Page {
 	 */
 	private static function require_capability() {
 		if ( ! current_user_can( self::capability() ) ) {
-			wp_die( esc_html__( 'You do not have permission to see video progress.', 'transcodely' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( 'You do not have permission to see video progress.', 'transcodely-video' ), '', array( 'response' => 403 ) );
 		}
 	}
 
@@ -145,16 +145,16 @@ final class Progress_Page {
 		$wants_api = '' !== self::get_param( 'tp_video' ) || '' !== self::get_param( 'tp_tag' ) || '' !== self::get_param( 'tp_videos' ) || '' !== self::get_param( 'tp_export' );
 		$nonce_ok  = wp_verify_nonce( self::get_param( '_tpnonce' ), self::NONCE_VIEW );
 
-		echo '<div class="wrap"><h1>' . esc_html__( 'Video progress', 'transcodely' ) . '</h1>';
-		echo '<p>' . esc_html__( 'Percent played is the share of a video that was played in the Transcodely player. Transcodely limits how fast progress can grow (at most 2.5 times the real time since the last report), which stops skipping to the end and fast scripted reports. That limits how fast progress can grow, not whether anyone was looking at the screen.', 'transcodely' ) . '</p>';
-		echo '<p>' . esc_html__( 'Names come from this site only. Transcodely holds viewer ids (wp_ followed by 32 characters), never names or email addresses. A viewer id this site does not recognise is shown as it is.', 'transcodely' ) . '</p>';
+		echo '<div class="wrap"><h1>' . esc_html__( 'Video progress', 'transcodely-video' ) . '</h1>';
+		echo '<p>' . esc_html__( 'Percent played is the share of a video that was played in the Transcodely player. Transcodely limits how fast progress can grow (at most 2.5 times the real time since the last report), which stops skipping to the end and fast scripted reports. That limits how fast progress can grow, not whether anyone was looking at the screen.', 'transcodely-video' ) . '</p>';
+		echo '<p>' . esc_html__( 'Names come from this site only. Transcodely holds viewer ids (wp_ followed by 32 characters), never names or email addresses. A viewer id this site does not recognise is shown as it is.', 'transcodely-video' ) . '</p>';
 
 		$error = Progress_Messages::for_known_code( sanitize_key( self::get_param( 'tp_error' ) ) );
 		if ( null !== $error ) {
 			self::notice( 'error', $error );
 		}
 		if ( $wants_api && ! $nonce_ok ) {
-			self::notice( 'warning', __( 'This link has expired. Submit the form again.', 'transcodely' ) );
+			self::notice( 'warning', __( 'This link has expired. Submit the form again.', 'transcodely-video' ) );
 			$wants_api = false;
 		}
 
@@ -196,21 +196,21 @@ final class Progress_Page {
 		$completed = self::get_param( 'tp_completed' );
 		$after     = self::get_param( 'tp_after' );
 
-		echo '<h2>' . esc_html__( 'Viewers of one video', 'transcodely' ) . '</h2>';
+		echo '<h2>' . esc_html__( 'Viewers of one video', 'transcodely-video' ) . '</h2>';
 		echo '<form method="get" action="' . esc_url( admin_url( 'users.php' ) ) . '">';
 		self::view_fields();
-		echo '<p><label>' . esc_html__( 'Video id', 'transcodely' ) . ' <input type="text" name="tp_video" placeholder="vid_…" value="' . esc_attr( $video ) . '"></label> ';
-		echo '<label>' . esc_html__( 'Completed', 'transcodely' ) . ' <select name="tp_completed">';
+		echo '<p><label>' . esc_html__( 'Video id', 'transcodely-video' ) . ' <input type="text" name="tp_video" placeholder="vid_…" value="' . esc_attr( $video ) . '"></label> ';
+		echo '<label>' . esc_html__( 'Completed', 'transcodely-video' ) . ' <select name="tp_completed">';
 		foreach ( array(
-			''    => __( 'Any', 'transcodely' ),
-			'yes' => __( 'Yes', 'transcodely' ),
-			'no'  => __( 'No', 'transcodely' ),
+			''    => __( 'Any', 'transcodely-video' ),
+			'yes' => __( 'Yes', 'transcodely-video' ),
+			'no'  => __( 'No', 'transcodely-video' ),
 		) as $value => $label ) {
 			echo '<option value="' . esc_attr( $value ) . '"' . selected( $completed, $value, false ) . '>' . esc_html( $label ) . '</option>';
 		}
 		echo '</select></label> ';
-		echo '<label>' . esc_html__( 'Updated after', 'transcodely' ) . ' <input type="date" name="tp_after" value="' . esc_attr( $after ) . '"></label> ';
-		submit_button( __( 'Show viewers', 'transcodely' ), 'secondary', '', false );
+		echo '<label>' . esc_html__( 'Updated after', 'transcodely-video' ) . ' <input type="date" name="tp_after" value="' . esc_attr( $after ) . '"></label> ';
+		submit_button( __( 'Show viewers', 'transcodely-video' ), 'secondary', '', false );
 		echo '</p></form>';
 
 		if ( ! $run || '' === $video ) {
@@ -233,7 +233,7 @@ final class Progress_Page {
 			echo '<p class="transcodely-progress-capped">' . esc_html(
 				sprintf(
 					/* translators: %d: number of records shown. */
-					__( 'Showing the newest %d viewers. Use Export CSV for all of them.', 'transcodely' ),
+					__( 'Showing the newest %d viewers. Use Export CSV for all of them.', 'transcodely-video' ),
 					count( $page['records'] )
 				)
 			) . '</p>';
@@ -248,12 +248,12 @@ final class Progress_Page {
 	 */
 	private static function render_records( array $records ) {
 		if ( empty( $records ) ) {
-			echo '<p>' . esc_html__( 'Nobody has played this video yet (or no one matches the filters).', 'transcodely' ) . '</p>';
+			echo '<p>' . esc_html__( 'Nobody has played this video yet (or no one matches the filters).', 'transcodely-video' ) . '</p>';
 			return;
 		}
 		$users = Viewer_Index::users_for( array_column( $records, 'viewer_id' ) );
 		echo '<table class="widefat striped"><thead><tr>';
-		foreach ( array( __( 'Viewer', 'transcodely' ), __( 'Percent played', 'transcodely' ), __( 'Played', 'transcodely' ), __( 'Completed', 'transcodely' ), __( 'Last activity', 'transcodely' ) ) as $heading ) {
+		foreach ( array( __( 'Viewer', 'transcodely-video' ), __( 'Percent played', 'transcodely-video' ), __( 'Played', 'transcodely-video' ), __( 'Completed', 'transcodely-video' ), __( 'Last activity', 'transcodely-video' ) ) as $heading ) {
 			echo '<th scope="col">' . esc_html( $heading ) . '</th>';
 		}
 		echo '</tr></thead><tbody>';
@@ -262,7 +262,7 @@ final class Progress_Page {
 			if ( isset( $users[ $r['viewer_id'] ] ) ) {
 				// Display name only: the login name is not shown on this page.
 				$user  = $users[ $r['viewer_id'] ];
-				$label = '' !== (string) $user->display_name ? (string) $user->display_name : __( '(no display name)', 'transcodely' );
+				$label = '' !== (string) $user->display_name ? (string) $user->display_name : __( '(no display name)', 'transcodely-video' );
 				if ( current_user_can( 'edit_user', $user->ID ) ) {
 					echo '<a href="' . esc_url( get_edit_user_link( $user->ID ) ) . '">' . esc_html( $label ) . '</a>';
 				} else {
@@ -273,7 +273,7 @@ final class Progress_Page {
 			}
 			echo '</td><td>' . esc_html( self::percent( $r['percent_played'] ) ) . '</td>';
 			echo '<td>' . esc_html( self::duration( $r['played_seconds'] ) . ' / ' . self::duration( $r['duration_seconds'] ) ) . '</td>';
-			echo '<td>' . esc_html( $r['completed'] ? sprintf( /* translators: %s: date and time. */ __( 'Yes, %s', 'transcodely' ), self::when( $r['completed_at'] ) ) : __( 'No', 'transcodely' ) ) . '</td>';
+			echo '<td>' . esc_html( $r['completed'] ? sprintf( /* translators: %s: date and time. */ __( 'Yes, %s', 'transcodely-video' ), self::when( $r['completed_at'] ) ) : __( 'No', 'transcodely-video' ) ) . '</td>';
 			echo '<td>' . esc_html( self::when( $r['updated_at'] ) ) . '</td></tr>';
 		}
 		echo '</tbody></table>';
@@ -289,13 +289,13 @@ final class Progress_Page {
 		$tag    = self::get_param( 'tp_tag' );
 		$videos = self::get_param( 'tp_videos' );
 
-		echo '<h2>' . esc_html__( 'Course summary', 'transcodely' ) . '</h2>';
-		echo '<p>' . esc_html__( 'A course is a tag on your Transcodely videos. Enter the tag, or a list of video ids.', 'transcodely' ) . '</p>';
+		echo '<h2>' . esc_html__( 'Course summary', 'transcodely-video' ) . '</h2>';
+		echo '<p>' . esc_html__( 'A course is a tag on your Transcodely videos. Enter the tag, or a list of video ids.', 'transcodely-video' ) . '</p>';
 		echo '<form method="get" action="' . esc_url( admin_url( 'users.php' ) ) . '">';
 		self::view_fields();
-		echo '<p><label>' . esc_html__( 'Tag', 'transcodely' ) . ' <input type="text" name="tp_tag" value="' . esc_attr( $tag ) . '"></label> ';
-		echo '<label>' . esc_html__( 'or video ids', 'transcodely' ) . ' <input type="text" name="tp_videos" class="regular-text" placeholder="vid_…, vid_…" value="' . esc_attr( $videos ) . '"></label> ';
-		submit_button( __( 'Show summary', 'transcodely' ), 'secondary', '', false );
+		echo '<p><label>' . esc_html__( 'Tag', 'transcodely-video' ) . ' <input type="text" name="tp_tag" value="' . esc_attr( $tag ) . '"></label> ';
+		echo '<label>' . esc_html__( 'or video ids', 'transcodely-video' ) . ' <input type="text" name="tp_videos" class="regular-text" placeholder="vid_…, vid_…" value="' . esc_attr( $videos ) . '"></label> ';
+		submit_button( __( 'Show summary', 'transcodely-video' ), 'secondary', '', false );
 		echo '</p></form>';
 
 		if ( ! $run || ( '' === $tag && '' === $videos ) ) {
@@ -312,7 +312,7 @@ final class Progress_Page {
 			esc_html(
 				sprintf(
 					/* translators: 1: number of videos, 2: number of viewers, 3: number of viewers who completed every video. */
-					__( '%1$d videos, %2$d viewers, %3$d of them completed every video.', 'transcodely' ),
+					__( '%1$d videos, %2$d viewers, %3$d of them completed every video.', 'transcodely-video' ),
 					$summary['video_count'],
 					$summary['viewer_count'],
 					$summary['viewers_completed_all']
@@ -323,7 +323,7 @@ final class Progress_Page {
 			return;
 		}
 		echo '<table class="widefat striped"><thead><tr>';
-		foreach ( array( __( 'Video', 'transcodely' ), __( 'Viewers', 'transcodely' ), __( 'Completed', 'transcodely' ), __( 'Average percent played', 'transcodely' ) ) as $heading ) {
+		foreach ( array( __( 'Video', 'transcodely-video' ), __( 'Viewers', 'transcodely-video' ), __( 'Completed', 'transcodely-video' ), __( 'Average percent played', 'transcodely-video' ) ) as $heading ) {
 			echo '<th scope="col">' . esc_html( $heading ) . '</th>';
 		}
 		echo '</tr></thead><tbody>';
@@ -348,15 +348,15 @@ final class Progress_Page {
 	 * @return void
 	 */
 	private static function render_export_section( $run ) {
-		echo '<h2>' . esc_html__( 'Export CSV', 'transcodely' ) . '</h2>';
-		echo '<p>' . esc_html__( 'Transcodely builds the file in the background. It lists viewer ids, not names, and is deleted 7 days after it is built. At most 5 exports per hour.', 'transcodely' ) . '</p>';
+		echo '<h2>' . esc_html__( 'Export CSV', 'transcodely-video' ) . '</h2>';
+		echo '<p>' . esc_html__( 'Transcodely builds the file in the background. It lists viewer ids, not names, and is deleted 7 days after it is built. At most 5 exports per hour.', 'transcodely-video' ) . '</p>';
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 		echo '<input type="hidden" name="action" value="' . esc_attr( self::ACTION_EXPORT ) . '">';
 		wp_nonce_field( self::NONCE_EXPORT );
-		echo '<p><label>' . esc_html__( 'Video id', 'transcodely' ) . ' <input type="text" name="tp_video" placeholder="vid_…"></label> ';
-		echo '<label>' . esc_html__( 'or tag', 'transcodely' ) . ' <input type="text" name="tp_tag"></label> ';
-		echo '<label>' . esc_html__( 'Updated after', 'transcodely' ) . ' <input type="date" name="tp_after"></label> ';
-		submit_button( __( 'Export CSV', 'transcodely' ), 'primary', '', false );
+		echo '<p><label>' . esc_html__( 'Video id', 'transcodely-video' ) . ' <input type="text" name="tp_video" placeholder="vid_…"></label> ';
+		echo '<label>' . esc_html__( 'or tag', 'transcodely-video' ) . ' <input type="text" name="tp_tag"></label> ';
+		echo '<label>' . esc_html__( 'Updated after', 'transcodely-video' ) . ' <input type="date" name="tp_after"></label> ';
+		submit_button( __( 'Export CSV', 'transcodely-video' ), 'primary', '', false );
 		echo '</p></form>';
 
 		$id = self::get_param( 'tp_export' );
@@ -370,7 +370,7 @@ final class Progress_Page {
 						'_tpnonce'  => wp_create_nonce( self::NONCE_VIEW ),
 					)
 				);
-				echo '<p>' . esc_html__( 'Your latest export:', 'transcodely' ) . ' <code>' . esc_html( $id ) . '</code> <a class="button" href="' . esc_url( $check ) . '">' . esc_html__( 'Check status', 'transcodely' ) . '</a></p>';
+				echo '<p>' . esc_html__( 'Your latest export:', 'transcodely-video' ) . ' <code>' . esc_html( $id ) . '</code> <a class="button" href="' . esc_url( $check ) . '">' . esc_html__( 'Check status', 'transcodely-video' ) . '</a></p>';
 			}
 			return;
 		}
@@ -402,13 +402,13 @@ final class Progress_Page {
 		echo '<div class="transcodely-export"><p><code>' . esc_html( $export['id'] ) . '</code> ';
 		switch ( $export['status'] ) {
 			case 'pending':
-				echo esc_html__( 'Being built.', 'transcodely' ) . ' <a class="button" href="' . esc_url( $check ) . '">' . esc_html__( 'Check status', 'transcodely' ) . '</a>';
+				echo esc_html__( 'Being built.', 'transcodely-video' ) . ' <a class="button" href="' . esc_url( $check ) . '">' . esc_html__( 'Check status', 'transcodely-video' ) . '</a>';
 				break;
 			case 'ready':
 				echo esc_html(
 					sprintf(
 						/* translators: %d: number of rows. */
-						_n( 'Ready: %d row.', 'Ready: %d rows.', (int) $export['row_count'], 'transcodely' ),
+						_n( 'Ready: %d row.', 'Ready: %d rows.', (int) $export['row_count'], 'transcodely-video' ),
 						(int) $export['row_count']
 					)
 				);
@@ -416,17 +416,17 @@ final class Progress_Page {
 				echo '<input type="hidden" name="action" value="' . esc_attr( self::ACTION_DOWNLOAD ) . '">';
 				echo '<input type="hidden" name="tp_export" value="' . esc_attr( $export['id'] ) . '">';
 				wp_nonce_field( self::NONCE_DOWNLOAD );
-				submit_button( __( 'Download CSV', 'transcodely' ), 'primary', '', false );
+				submit_button( __( 'Download CSV', 'transcodely-video' ), 'primary', '', false );
 				echo '</form><p>';
 				break;
 			case 'failed':
 				echo esc_html( Progress_Messages::for_export_failure( $export['failure_code'] ) );
 				break;
 			case 'expired':
-				echo esc_html__( 'This export is no longer available. Create a new one.', 'transcodely' );
+				echo esc_html__( 'This export is no longer available. Create a new one.', 'transcodely-video' );
 				break;
 			default:
-				echo esc_html__( 'Transcodely sent a status the plugin does not know. Check again in a minute.', 'transcodely' );
+				echo esc_html__( 'Transcodely sent a status the plugin does not know. Check again in a minute.', 'transcodely-video' );
 		}
 		echo '</p></div>';
 	}

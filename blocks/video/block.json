@@ -8,7 +8,7 @@
 	"icon": "video-alt3",
 	"description": "Embed a video hosted on Transcodely. Private lessons play only for permitted logged-in visitors.",
 	"keywords": [ "video", "lesson", "course", "transcodely" ],
-	"textdomain": "transcodely",
+	"textdomain": "transcodely-video",
 	"attributes": {
 		"videoId": {
 			"type": "string",

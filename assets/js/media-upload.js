@@ -26,17 +26,17 @@
 		var shortcode = byId( 'transcodely-upload-shortcode' );
 
 		var stageText = {
-			creating: __( 'Preparing the upload…', 'transcodely' ),
-			uploading: __( 'Uploading…', 'transcodely' ),
-			completing: __( 'Finishing…', 'transcodely' ),
-			done: __( 'Uploaded. Transcodely is processing the video; it can be embedded now and plays once processing is done.', 'transcodely' )
+			creating: __( 'Preparing the upload…', 'transcodely-video' ),
+			uploading: __( 'Uploading…', 'transcodely-video' ),
+			completing: __( 'Finishing…', 'transcodely-video' ),
+			done: __( 'Uploaded. Transcodely is processing the video; it can be embedded now and plays once processing is done.', 'transcodely-video' )
 		};
 
 		form.addEventListener( 'submit', function ( event ) {
 			event.preventDefault();
 			var file = fileInput.files && fileInput.files[ 0 ];
 			if ( ! file ) {
-				status.textContent = __( 'Choose a file first.', 'transcodely' );
+				status.textContent = __( 'Choose a file first.', 'transcodely-video' );
 				return;
 			}
 			submit.disabled = true;

@@ -366,10 +366,10 @@ final class Rest {
 		$filename     = (string) $request->get_param( 'filename' );
 		$content_type = strtolower( (string) $request->get_param( 'content_type' ) );
 		if ( '' === $filename ) {
-			return new \WP_Error( 'transcodely_invalid_filename', __( 'The file needs a name.', 'transcodely' ), array( 'status' => 400 ) );
+			return new \WP_Error( 'transcodely_invalid_filename', __( 'The file needs a name.', 'transcodely-video' ), array( 'status' => 400 ) );
 		}
 		if ( 1 !== preg_match( '#^(video/[a-z0-9.+-]{1,50}|application/octet-stream)$#', $content_type ) ) {
-			return new \WP_Error( 'transcodely_invalid_content_type', __( 'Only video files can be uploaded to Transcodely.', 'transcodely' ), array( 'status' => 400 ) );
+			return new \WP_Error( 'transcodely_invalid_content_type', __( 'Only video files can be uploaded to Transcodely.', 'transcodely-video' ), array( 'status' => 400 ) );
 		}
 		$size_bytes = (int) $request->get_param( 'size_bytes' );
 		$title      = (string) $request->get_param( 'title' );
@@ -400,7 +400,7 @@ final class Rest {
 				// address again, and this site never received it. The browser starts over.
 				return new \WP_Error(
 					'transcodely_upload_replay_lost',
-					__( 'An earlier try of this upload did not finish. Start the upload again.', 'transcodely' ),
+					__( 'An earlier try of this upload did not finish. Start the upload again.', 'transcodely-video' ),
 					array( 'status' => 409 )
 				);
 			}
@@ -411,7 +411,7 @@ final class Rest {
 		$video_id   = (string) $response['video']['id'];
 		$upload_url = esc_url_raw( (string) $response['upload_url'], array( 'https', 'http' ) );
 		if ( 1 !== preg_match( '/^' . self::ID_REGEX . '$/', $video_id ) || '' === $upload_url ) {
-			return ( new Api_Error( 'invalid_response', __( 'Transcodely sent an upload response the plugin could not read.', 'transcodely' ), 200 ) )->to_wp_error();
+			return ( new Api_Error( 'invalid_response', __( 'Transcodely sent an upload response the plugin could not read.', 'transcodely-video' ), 200 ) )->to_wp_error();
 		}
 		self::remember_upload( $user_id, $video_id );
 
@@ -460,7 +460,7 @@ final class Rest {
 		$user_id = get_current_user_id();
 		// Only uploads this user started through this site can be completed here.
 		if ( ! in_array( $id, self::pending_uploads( $user_id ), true ) ) {
-			return new \WP_Error( 'transcodely_unknown_upload', __( 'This upload was not started from this site, or it expired. Start the upload again.', 'transcodely' ), array( 'status' => 404 ) );
+			return new \WP_Error( 'transcodely_unknown_upload', __( 'This upload was not started from this site, or it expired. Start the upload again.', 'transcodely-video' ), array( 'status' => 404 ) );
 		}
 		try {
 			$video = Api_Client::from_settings()->complete_upload( $id );
@@ -530,6 +530,6 @@ final class Rest {
 		if ( class_exists( $class ) && is_callable( array( $class, 'handle_rest' ) ) ) {
 			return call_user_func( array( $class, 'handle_rest' ), $request );
 		}
-		return new \WP_Error( 'transcodely_completion_unavailable', __( 'Lesson completion is not available.', 'transcodely' ), array( 'status' => 501 ) );
+		return new \WP_Error( 'transcodely_completion_unavailable', __( 'Lesson completion is not available.', 'transcodely-video' ), array( 'status' => 501 ) );
 	}
 }

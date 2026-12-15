@@ -102,10 +102,10 @@ class Api_Client {
 	 */
 	public function call( $service, $method, array $payload = array(), $idempotency_key = '' ) {
 		if ( ! $this->is_configured() ) {
-			throw new Api_Error( 'not_configured', __( 'Add your Transcodely API key on Settings > Transcodely first.', 'transcodely' ), 0 );
+			throw new Api_Error( 'not_configured', __( 'Add your Transcodely API key on Settings > Transcodely first.', 'transcodely-video' ), 0 );
 		}
 		if ( 1 !== preg_match( '/^[A-Za-z]+$/', (string) $service ) || 1 !== preg_match( '/^[A-Za-z]+$/', (string) $method ) ) {
-			throw new Api_Error( 'invalid_argument', __( 'Invalid API method.', 'transcodely' ), 0 );
+			throw new Api_Error( 'invalid_argument', __( 'Invalid API method.', 'transcodely-video' ), 0 );
 		}
 
 		$url     = $this->base_url . '/transcodely.v1.' . $service . '/' . $method;
@@ -118,7 +118,7 @@ class Api_Client {
 		);
 		if ( '' !== (string) $idempotency_key ) {
 			if ( 1 !== preg_match( '/^[A-Za-z0-9_-]{8,128}$/', (string) $idempotency_key ) ) {
-				throw new Api_Error( 'invalid_argument', __( 'Invalid idempotency key.', 'transcodely' ), 0 );
+				throw new Api_Error( 'invalid_argument', __( 'Invalid idempotency key.', 'transcodely-video' ), 0 );
 			}
 			$headers['Idempotency-Key'] = (string) $idempotency_key;
 		}
@@ -137,7 +137,7 @@ class Api_Client {
 			throw new Api_Error( $code, $message, $status, $detail, $replay );
 		}
 		if ( ! is_array( $decoded ) ) {
-			throw new Api_Error( 'invalid_response', __( 'Transcodely sent a response the plugin could not read.', 'transcodely' ), $status );
+			throw new Api_Error( 'invalid_response', __( 'Transcodely sent a response the plugin could not read.', 'transcodely-video' ), $status );
 		}
 		return $decoded;
 	}
@@ -199,7 +199,7 @@ class Api_Client {
 		}
 		$response = $this->call( 'VideoService', 'CreateUpload', $payload, (string) $idempotency_key );
 		if ( empty( $response['upload_url'] ) || empty( $response['video']['id'] ) ) {
-			throw new Api_Error( 'invalid_response', __( 'Transcodely did not return an upload address.', 'transcodely' ), 200 );
+			throw new Api_Error( 'invalid_response', __( 'Transcodely did not return an upload address.', 'transcodely-video' ), 200 );
 		}
 		return $response;
 	}
@@ -238,9 +238,9 @@ class Api_Client {
 		}
 		if ( '' === $message ) {
 			$message = 401 === $status
-				? __( 'Transcodely rejected the API key. Check it on Settings > Transcodely.', 'transcodely' )
+				? __( 'Transcodely rejected the API key. Check it on Settings > Transcodely.', 'transcodely-video' )
 				/* translators: %d: HTTP status code. */
-				: sprintf( __( 'Transcodely returned HTTP %d.', 'transcodely' ), (int) $status );
+				: sprintf( __( 'Transcodely returned HTTP %d.', 'transcodely-video' ), (int) $status );
 		}
 		// Keep messages short and single-line; never echo arbitrary upstream payloads.
 		$message = trim( preg_replace( '/\s+/', ' ', $message ) );
