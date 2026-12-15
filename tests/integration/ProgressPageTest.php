@@ -453,6 +453,25 @@ class ProgressPageTest extends Test_Case {
 		$this->assertSame( self::PEX, get_transient( Progress_Page::LAST_EXPORT . $this->admin ) );
 	}
 
+	public function test_the_download_redirect_allows_only_the_link_host_over_https(): void {
+		$fallback = admin_url();
+		// WordPress refuses the storage host until the download allows it.
+		$this->assertSame( $fallback, wp_validate_redirect( self::URL, $fallback ) );
+
+		$this->assertTrue( Progress_Page::allow_download_host( self::URL ) );
+		$this->assertSame( self::URL, wp_validate_redirect( self::URL, $fallback ) );
+		// Only that host.
+		$this->assertSame( $fallback, wp_validate_redirect( 'https://elsewhere.example.test/x.csv', $fallback ) );
+	}
+
+	public function test_the_download_redirect_never_allows_a_link_that_is_not_https(): void {
+		$fallback = admin_url();
+		foreach ( array( 'http://storage.example.test/pex.csv', 'javascript:alert(1)', '//storage.example.test/pex.csv', '' ) as $url ) {
+			$this->assertFalse( Progress_Page::allow_download_host( $url ), $url );
+		}
+		$this->assertSame( $fallback, wp_validate_redirect( 'https://storage.example.test/pex.csv', $fallback ) );
+	}
+
 	public function test_download_of_an_export_that_is_not_ready_goes_back(): void {
 		wp_set_current_user( $this->admin );
 		$this->queue_response( 200, $this->export( 'expired', array( 'download_url' => self::URL ) ) );
