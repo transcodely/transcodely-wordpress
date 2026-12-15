@@ -29,4 +29,4 @@ jobs:
         run: |
           gh release create "${GITHUB_REF_NAME}" build/transcodely-*.zip \
             --title "Transcodely Video ${GITHUB_REF_NAME}" \
-            --notes "Install: Plugins > Add New > Upload Plugin, then choose transcodely-${GITHUB_REF_NAME#v}.zip. See readme.txt for the changelog."
+            --notes "Install: Plugins > Add New > Upload Plugin, then choose transcodely-video-${GITHUB_REF_NAME#v}.zip. See readme.txt for the changelog."
