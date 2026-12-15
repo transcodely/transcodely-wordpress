@@ -14,7 +14,7 @@ Video hosting for online courses: an adaptive HLS player, private lessons for en
 
 Transcodely Video brings video hosting to WordPress for people who teach and sell with video. Upload your video lessons to [Transcodely](https://transcodely.com) without leaving WordPress, embed them with a block or a shortcode, and they play in an adaptive streaming (HLS) player that picks the quality each viewer's connection can carry. Private lessons play only for the students you allow, and Tutor LMS or LifterLMS lessons are marked complete once the video has been played.
 
-Moving your course videos off Vimeo? The plugin swaps the Vimeo embeds already in your posts and lessons for Transcodely videos, with a preview first and an undo.
+Moving your course videos off Vimeo? Once the videos are in your Transcodely account, the plugin swaps the Vimeo embeds already in your posts and lessons for them, with a preview first and an undo.
 
 The plugin is free. It connects your site to your Transcodely account, a video hosting and encoding service with its own usage-based [pricing](https://transcodely.com/pricing), and needs a Transcodely account and an API key.
 
@@ -25,7 +25,7 @@ The plugin is free. It connects your site to your Transcodely account, a video h
 * **Course progress.** With Tutor LMS or LifterLMS, a lesson is marked complete when the student has played the video in the player. The plugin confirms the completion with Transcodely on the server before recording it, so one student cannot complete a lesson for another and a browser report alone is not enough. It records what the player played; it is not proof that a person was looking at the screen. A LearnDash integration is included but is untested against the real plugin: it is built from LearnDash's documentation and tested against a stand-in.
 * **Video progress.** Users > Video progress lists every viewer of a video with the percent played and completion, sums up a course (a tag on your Transcodely videos), and exports a CSV. Names are matched on your site only: Transcodely holds one-way viewer ids, never names or email addresses. A viewer is matched once they have opened a page with a video since this version was installed; until then their id is shown as it is.
 * **Uploads that skip your host.** "Upload to Transcodely" sends the file, up to 5 GB, from your browser straight to Transcodely storage. Large files never pass through, or fill up, your WordPress hosting.
-* **Replace Vimeo embeds.** Under Tools > Replace Vimeo embeds, upload a mapping file of Vimeo ids and Transcodely video ids (CSV or JSON: the file a Transcodely Vimeo import produces, or one you write yourself with the columns `source_id` and `video_id`). Preview the posts that would change, apply, and undo. Originals are kept as post revisions. Vimeo block embeds, Vimeo links on their own line, `[embed]` and `[vimeo]` shortcodes and Vimeo player iframes are recognised.
+* **Replace Vimeo embeds.** Under Tools > Replace Vimeo embeds, upload a mapping file that pairs each Vimeo video with its Transcodely video: a CSV you can write by hand, with a header row `source_id,video_id` and one row per video (the Vimeo id, then the Transcodely id, `vid_…`). A JSON list of objects with the same two keys works too. Preview the posts that would change, apply, and undo. Originals are kept as post revisions. Vimeo block embeds, Vimeo links on their own line, `[embed]` and `[vimeo]` shortcodes and Vimeo player iframes are recognised.
 
 Shortcode attributes:
 
