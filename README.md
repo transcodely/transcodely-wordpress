@@ -7,17 +7,18 @@ Embed [Transcodely](https://transcodely.com)-hosted videos with a block or a sho
 - Playback tokens signed on your server; the API key and signing secret never reach the browser.
 - Uploads go from the browser straight to Transcodely storage, not through your host.
 - Users > Video progress: percent played and completion per viewer, course summary, CSV export.
-- Tools > Replace Vimeo embeds: swap Vimeo embeds using the mapping file of a Transcodely Vimeo import, with dry run and undo.
+- Tools > Replace Vimeo embeds: swap Vimeo embeds using a mapping file of Vimeo ids and Transcodely video ids (a two-column CSV you can write by hand), with dry run and undo.
 
 Requires WordPress 6.4+ and PHP 7.4+. No runtime dependencies. You need a Transcodely account and an API key.
 
 ## Status: beta
 
-Version 0.1.1 has not been used on a production site.
+Version 0.1.2 has not been used on a production site.
 
 - **Exercised** (2026-11-30, WordPress 7.1.5 on PHP 8.3 and WordPress 6.4 on PHP 7.4, driven with WP-CLI and plain HTTP requests, no browser): installing the release zip, activation, every admin page, saving settings, Test connection, block and shortcode output, token signing, the REST routes, the Video progress page, the Vimeo tool (dry run, apply, undo), deactivation and uninstall. `debug.log` stayed empty. API calls in that run went to a local stand-in that answers in the shapes of the Transcodely API definitions, not to the live API.
+- **Exercised** (2026-12-15, WordPress 7.2 on PHP 8.3 and PHP 7.4, WordPress 6.4.7 on PHP 7.4, WP-CLI and plain HTTP requests, no browser): activation, every admin page, settings save and nonce refusal, Test connection and the picker, upload and completion routes against the live API with an invalid key only (each answers with a plain error; no working key was used and nothing was played), REST permission checks, block and shortcode output, token signing on Tutor LMS 4.2.4 and LifterLMS 11.1.5 lessons, the Vimeo tool (preview, apply, undo), uninstall. Plugin Check 2.2.0: no errors or warnings. `debug.log` had nothing from this plugin.
 - **Automated tests**: unit tests on PHP 7.4 and 8.3, WordPress integration tests with the real Tutor LMS 4.2.3, LifterLMS 11.1.1 and WooCommerce 11.3.1 plugins, and browser tests (wp-env + Playwright, Chromium) of the block editor panel, the video picker, the upload button and the completion script on a LifterLMS lesson. The browser tests answer the Transcodely API, the player and storage with local stand-ins.
-- **Not exercised yet**: the live Transcodely API, and playback in the hosted player with a token from this plugin.
+- **Not exercised yet**: the live Transcodely API with a working key (it has only been called with an invalid key), and playback in the hosted player with a token from this plugin.
 - **LearnDash and MemberPress** are commercial plugins. Their integrations are written from documentation and tested only against stand-ins, never against the real plugins.
 
 Please report problems in this repository's issues.
@@ -26,7 +27,7 @@ Please report problems in this repository's issues.
 
 The plugin is not in the wordpress.org directory. Install it from a zip:
 
-1. Download `transcodely-<version>.zip` from this repository's [Releases](../../releases) page, or build it yourself with `bin/build-zip.sh` (needs only `bash` and `zip`).
+1. Download `transcodely-video-<version>.zip` from this repository's [Releases](../../releases) page, or build it yourself with `bin/build-zip.sh` (needs only `bash` and `zip`).
 2. In WordPress, go to **Plugins > Add New > Upload Plugin**, choose the zip, install and activate.
 3. In the Transcodely dashboard, create an API key for this site only. API keys have full access to their app, so a key of its own can be revoked on its own.
 4. Go to **Settings > Transcodely**, paste the key, save, and press **Test connection**.
@@ -49,7 +50,7 @@ Everything else is in [docs/reference.md](docs/reference.md): settings, each acc
 
 ## What leaves your site
 
-Nothing is sent anywhere until an administrator saves an API key. After that the plugin talks to the Transcodely API from your server, and visitors' browsers load the Transcodely player. `readme.txt` lists exactly what is sent ("External services").
+Your server sends nothing to Transcodely until an administrator saves an API key; after that the plugin talks to the Transcodely API from your server. Visitors' browsers load the Transcodely player on pages that contain a Transcodely video, which works for public videos even without a key. `readme.txt` lists exactly what is sent ("External services").
 
 ## Development
 
@@ -60,7 +61,7 @@ bin/test-unit.sh                  # PHPUnit, pure PHP, on PHP 7.4 and 8.3
 bin/test-integration.sh none      # WordPress test library + MariaDB (see docs/reference.md for the other modes)
 bin/phpcs.sh                      # WordPress Coding Standards + PHPCompatibilityWP
 node --test tests/js/*.test.js    # player bridge and upload helper in a fake browser
-bin/build-zip.sh                  # build/transcodely-<version>.zip, runtime files only
+bin/build-zip.sh                  # build/transcodely-video-<version>.zip, runtime files only
 bin/plugin-check.sh               # WordPress Plugin Check on the built zip
 ```
 

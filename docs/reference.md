@@ -116,7 +116,7 @@ add_filter( 'user_has_cap', function ( $allcaps, $caps, $args, $user ) {
 
 ## Replace Vimeo embeds
 
-**Tools > Replace Vimeo embeds** takes the mapping file (CSV or JSON) that a Transcodely Vimeo import exports (columns `source_id`, `source_url`, `external_id`, `video_id` and others; the older names `vimeo_id`, `vimeo_url` and `transcodely_video_id` are accepted too). It recognises `core/embed` Vimeo blocks, legacy `core-embed/vimeo` blocks, bare Vimeo URLs on their own line, `[embed]` and `[vimeo]` shortcodes, and `player.vimeo.com` iframes. A first pass is always a dry run: it lists the posts that would change and the number of embeds in each, and changes nothing. You then confirm. Before each change the original content is saved as a revision. **Undo** puts every post back as it was before the run, except posts edited since then, which are listed and left alone. Vimeo embeds that are not in the mapping are counted and left untouched. A post too large or malformed to scan safely is reported and never written.
+**Tools > Replace Vimeo embeds** takes a mapping file that pairs each Vimeo video with its Transcodely video. The simplest is a CSV you write by hand: a header row `source_id,video_id`, then one row per video with the Vimeo id and the Transcodely id (`vid_…`). A JSON list of objects with the same keys works too. Instead of `source_id` a row may give `source_url` (the Vimeo URL) or `external_id` (`vimeo:<id>`); the names `vimeo_id`, `vimeo_url` and `transcodely_video_id` are accepted as well, and other columns are ignored. It recognises `core/embed` Vimeo blocks, legacy `core-embed/vimeo` blocks, bare Vimeo URLs on their own line, `[embed]` and `[vimeo]` shortcodes, and `player.vimeo.com` iframes. A first pass is always a dry run: it lists the posts that would change and the number of embeds in each, and changes nothing. You then confirm. Before each change the original content is saved as a revision. **Undo** puts every post back as it was before the run, except posts edited since then, which are listed and left alone. Vimeo embeds that are not in the mapping are counted and left untouched. A post too large or malformed to scan safely is reported and never written.
 
 ## Least privilege
 
@@ -174,7 +174,7 @@ bin/test-integration.sh woocommerce-legacy # ... the same with posts-table order
 bin/test-integration.sh memberpress-stub # ... with the MemberPress stub
 TRANSCODELY_IT_PHP=7.4 bin/test-integration.sh <mode> # the same on PHP 7.4 (local php:7.4-cli + mysqli image)
 bin/phpcs.sh                           # WordPress Coding Standards + PHPCompatibilityWP (7.4+)
-bin/build-zip.sh                       # build/transcodely-<version>.zip, runtime files only
+bin/build-zip.sh                       # build/transcodely-video-<version>.zip, runtime files only
 bin/plugin-check.sh                    # wordpress.org Plugin Check on the built zip (fails on any ERROR)
 node --test tests/js/*.test.js         # player bridge in a fake browser
 ```

@@ -55,7 +55,7 @@
 					} )
 					.catch( function ( error ) {
 						if ( ! cancelled ) {
-							setResult( { loading: false, videos: [], error: ( error && error.message ) || __( 'Could not load videos.', 'transcodely' ), truncated: false } );
+							setResult( { loading: false, videos: [], error: ( error && error.message ) || __( 'Could not load videos.', 'transcodely-video' ), truncated: false } );
 						}
 					} );
 			}, 300 );
@@ -95,16 +95,16 @@
 			'div',
 			{ className: 'transcodely-picker' },
 			el( components.SearchControl || components.TextControl, {
-				label: __( 'Search your Transcodely videos', 'transcodely' ),
+				label: __( 'Search your Transcodely videos', 'transcodely-video' ),
 				value: search,
 				onChange: setSearch,
 				__nextHasNoMarginBottom: true
 			} ),
 			result.loading ? el( components.Spinner, null ) : null,
 			result.error ? el( components.Notice, { status: 'error', isDismissible: false }, result.error ) : null,
-			! result.loading && ! result.error && items.length === 0 ? el( 'p', null, __( 'No videos found.', 'transcodely' ) ) : null,
+			! result.loading && ! result.error && items.length === 0 ? el( 'p', null, __( 'No videos found.', 'transcodely-video' ) ) : null,
 			el( 'ul', { style: { maxHeight: '320px', overflowY: 'auto', margin: 0, padding: 0, listStyle: 'none' } }, items ),
-			result.truncated ? el( 'p', null, el( 'small', null, __( 'Only your most recent videos are searched. Paste a video id to use an older one.', 'transcodely' ) ) ) : null
+			result.truncated ? el( 'p', null, el( 'small', null, __( 'Only your most recent videos are searched. Paste a video id to use an older one.', 'transcodely-video' ) ) ) : null
 		);
 	}
 
@@ -176,7 +176,7 @@
 					} )
 					.catch( function ( error ) {
 						if ( ! cancelled ) {
-							setResult( { loading: false, products: [], error: ( error && error.message ) || __( 'Could not load products.', 'transcodely' ), woocommerce: true } );
+							setResult( { loading: false, products: [], error: ( error && error.message ) || __( 'Could not load products.', 'transcodely-video' ), woocommerce: true } );
 						}
 					} );
 			}, 300 );
@@ -197,14 +197,14 @@
 			'div',
 			{ className: 'transcodely-product-picker' },
 			el( IdsControl, {
-				label: __( 'Product ids', 'transcodely' ),
-				help: __( 'Viewers who bought any of these products (or variations) can watch. Refunded orders stop new access.', 'transcodely' ),
+				label: __( 'Product ids', 'transcodely-video' ),
+				help: __( 'Viewers who bought any of these products (or variations) can watch. Refunded orders stop new access.', 'transcodely-video' ),
 				value: selected,
 				onChange: props.onChange
 			} ),
-			! result.woocommerce ? el( components.Notice, { status: 'warning', isDismissible: false }, __( 'WooCommerce is not active, so nobody can watch this video until it is.', 'transcodely' ) ) : null,
+			! result.woocommerce ? el( components.Notice, { status: 'warning', isDismissible: false }, __( 'WooCommerce is not active, so nobody can watch this video until it is.', 'transcodely-video' ) ) : null,
 			result.woocommerce ? el( components.SearchControl || components.TextControl, {
-				label: __( 'Search products', 'transcodely' ),
+				label: __( 'Search products', 'transcodely-video' ),
 				value: search,
 				onChange: setSearch,
 				__nextHasNoMarginBottom: true
@@ -246,14 +246,14 @@
 			if ( ! file || ! window.transcodelyUpload ) {
 				return;
 			}
-			setStatus( { busy: true, text: __( 'Preparing the upload…', 'transcodely' ), percent: 0 } );
+			setStatus( { busy: true, text: __( 'Preparing the upload…', 'transcodely-video' ), percent: 0 } );
 			window.transcodelyUpload.upload( file, {
 				title: file.name.replace( /\.[^.]+$/, '' ),
 				onProgress: function ( percent ) {
-					setStatus( { busy: true, text: __( 'Uploading…', 'transcodely' ), percent: percent } );
+					setStatus( { busy: true, text: __( 'Uploading…', 'transcodely-video' ), percent: percent } );
 				}
 			} ).then( function ( uploaded ) {
-				setStatus( { busy: false, text: __( 'Uploaded. The video plays once Transcodely has processed it.', 'transcodely' ), percent: 100 } );
+				setStatus( { busy: false, text: __( 'Uploaded. The video plays once Transcodely has processed it.', 'transcodely-video' ), percent: 100 } );
 				props.onUploaded( uploaded.videoId, file.name.replace( /\.[^.]+$/, '' ) );
 			} ).catch( function ( error ) {
 				setStatus( { busy: false, text: error.message, percent: 0 } );
@@ -273,7 +273,7 @@
 						document.getElementById( inputId ).click();
 					}
 				},
-				__( 'Upload to Transcodely', 'transcodely' )
+				__( 'Upload to Transcodely', 'transcodely-video' )
 			),
 			status.busy && status.percent > 0 ? el( 'progress', { max: 100, value: status.percent, style: { marginLeft: '8px' } } ) : null,
 			status.text ? el( 'p', { role: 'status' }, status.text ) : null
@@ -282,13 +282,13 @@
 
 	function accessOptions() {
 		return [
-			{ value: 'auto', label: __( 'Automatic (enrolled students on course lessons, everyone elsewhere)', 'transcodely' ) },
-			{ value: 'everyone', label: __( 'Everyone', 'transcodely' ) },
-			{ value: 'logged_in', label: __( 'Logged-in users', 'transcodely' ) },
-			{ value: 'capability', label: __( 'Users with a capability', 'transcodely' ) },
-			{ value: 'enrolled', label: __( 'Students enrolled in this course', 'transcodely' ) },
-			{ value: 'purchased', label: __( 'Customers who bought a product (WooCommerce)', 'transcodely' ) },
-			{ value: 'member', label: __( 'Members with an active membership (MemberPress)', 'transcodely' ) }
+			{ value: 'auto', label: __( 'Automatic (enrolled students on course lessons, everyone elsewhere)', 'transcodely-video' ) },
+			{ value: 'everyone', label: __( 'Everyone', 'transcodely-video' ) },
+			{ value: 'logged_in', label: __( 'Logged-in users', 'transcodely-video' ) },
+			{ value: 'capability', label: __( 'Users with a capability', 'transcodely-video' ) },
+			{ value: 'enrolled', label: __( 'Students enrolled in this course', 'transcodely-video' ) },
+			{ value: 'purchased', label: __( 'Customers who bought a product (WooCommerce)', 'transcodely-video' ) },
+			{ value: 'member', label: __( 'Members with an active membership (MemberPress)', 'transcodely-video' ) }
 		];
 	}
 
@@ -310,11 +310,11 @@
 			null,
 			el(
 				components.PanelBody,
-				{ title: __( 'Video', 'transcodely' ), initialOpen: true },
+				{ title: __( 'Video', 'transcodely-video' ), initialOpen: true },
 				el( components.TextControl, {
-					label: __( 'Video id', 'transcodely' ),
+					label: __( 'Video id', 'transcodely-video' ),
 					value: typedId,
-					help: typedId && ! ID_PATTERN.test( typedId ) ? __( 'A video id looks like vid_…', 'transcodely' ) : '',
+					help: typedId && ! ID_PATTERN.test( typedId ) ? __( 'A video id looks like vid_…', 'transcodely-video' ) : '',
 					onChange: function ( value ) {
 						setTypedId( value );
 						if ( ID_PATTERN.test( value ) ) {
@@ -326,9 +326,9 @@
 			),
 			el(
 				components.PanelBody,
-				{ title: __( 'Who can watch', 'transcodely' ), initialOpen: true },
+				{ title: __( 'Who can watch', 'transcodely-video' ), initialOpen: true },
 				el( components.SelectControl, {
-					label: __( 'Access', 'transcodely' ),
+					label: __( 'Access', 'transcodely-video' ),
 					value: attributes.access,
 					options: accessOptions(),
 					onChange: function ( value ) {
@@ -336,8 +336,8 @@
 					}
 				} ),
 				attributes.access === 'capability' ? el( components.TextControl, {
-					label: __( 'Capability', 'transcodely' ),
-					help: __( 'For example read, edit_posts, or a capability your membership plugin adds.', 'transcodely' ),
+					label: __( 'Capability', 'transcodely-video' ),
+					help: __( 'For example read, edit_posts, or a capability your membership plugin adds.', 'transcodely-video' ),
 					value: attributes.capability,
 					onChange: function ( value ) {
 						setAttributes( { capability: value } );
@@ -350,8 +350,8 @@
 					}
 				} ) : null,
 				attributes.access === 'member' ? el( IdsControl, {
-					label: __( 'MemberPress membership ids', 'transcodely' ),
-					help: __( 'Members with an active subscription to any of these memberships can watch.', 'transcodely' ),
+					label: __( 'MemberPress membership ids', 'transcodely-video' ),
+					help: __( 'Members with an active subscription to any of these memberships can watch.', 'transcodely-video' ),
 					value: attributes.memberships,
 					onChange: function ( ids ) {
 						setAttributes( { memberships: ids } );
@@ -360,17 +360,17 @@
 			),
 			el(
 				components.PanelBody,
-				{ title: __( 'Details', 'transcodely' ), initialOpen: false },
+				{ title: __( 'Details', 'transcodely-video' ), initialOpen: false },
 				el( components.TextControl, {
-					label: __( 'Title (for screen readers)', 'transcodely' ),
+					label: __( 'Title (for screen readers)', 'transcodely-video' ),
 					value: attributes.title,
 					onChange: function ( value ) {
 						setAttributes( { title: value } );
 					}
 				} ),
 				el( components.TextControl, {
-					label: __( 'Complete at (share played, 0.1 to 1)', 'transcodely' ),
-					help: __( 'Empty uses the player default of 0.9.', 'transcodely' ),
+					label: __( 'Complete at (share played, 0.1 to 1)', 'transcodely-video' ),
+					help: __( 'Empty uses the player default of 0.9.', 'transcodely-video' ),
 					type: 'number',
 					step: 0.05,
 					min: 0.1,
@@ -390,8 +390,8 @@
 				components.Placeholder,
 				{
 					icon: 'video-alt3',
-					label: __( 'Transcodely video', 'transcodely' ),
-					instructions: __( 'Pick a video from your Transcodely account, paste its id, or upload a new one.', 'transcodely' )
+					label: __( 'Transcodely video', 'transcodely-video' ),
+					instructions: __( 'Pick a video from your Transcodely account, paste its id, or upload a new one.', 'transcodely-video' )
 				},
 				el(
 					'div',
@@ -414,9 +414,9 @@
 				el(
 					'div',
 					{ style: { position: 'absolute', left: '16px', bottom: '16px' } },
-					el( 'strong', null, attributes.title || __( 'Transcodely video', 'transcodely' ) ),
+					el( 'strong', null, attributes.title || __( 'Transcodely video', 'transcodely-video' ) ),
 					el( 'div', null, el( 'code', { style: { background: 'transparent', color: '#fff' } }, attributes.videoId ) ),
-					el( 'small', null, __( 'Visitors see the player. Access:', 'transcodely' ) + ' ' + attributes.access )
+					el( 'small', null, __( 'Visitors see the player. Access:', 'transcodely-video' ) + ' ' + attributes.access )
 				)
 			);
 		}

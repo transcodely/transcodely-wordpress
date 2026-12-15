@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build build/transcodely-<version>.zip with runtime files only (no vendor/, tests/, tooling).
+# Build build/transcodely-video-<version>.zip with runtime files only (no vendor/, tests/, tooling).
 # The version is read from the plugin header in transcodely.php.
 set -euo pipefail
 
@@ -17,9 +17,10 @@ if [ "$STABLE" != "$VERSION" ]; then
 	exit 1
 fi
 
-STAGE="$ROOT/build/stage/transcodely"
-OUT="$ROOT/build/transcodely-$VERSION.zip"
-rm -rf "$ROOT/build/stage" "$OUT"
+SLUG="transcodely-video"   # the wordpress.org slug; also the folder inside the zip
+STAGE="$ROOT/build/stage/$SLUG"
+OUT="$ROOT/build/$SLUG-$VERSION.zip"
+rm -rf "$ROOT/build/stage" "$ROOT"/build/transcodely-*.zip
 mkdir -p "$STAGE"
 
 # Runtime files only. Anything not listed here stays out of the zip.
@@ -30,7 +31,7 @@ for path in transcodely.php uninstall.php readme.txt LICENSE includes blocks ass
 done
 find "$STAGE" \( -name '.DS_Store' -o -name '*.map' -o -name '.gitkeep' \) -delete
 
-(cd "$ROOT/build/stage" && zip -qr -X "$OUT" transcodely)
+(cd "$ROOT/build/stage" && zip -qr -X "$OUT" "$SLUG")
 rm -rf "$ROOT/build/stage"
 
 echo "built $OUT"

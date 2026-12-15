@@ -50,7 +50,7 @@ final class Wp_Transport implements Transport {
 				'network_error',
 				sprintf(
 					/* translators: %s: the network error reported by WordPress. */
-					__( 'Could not reach Transcodely: %s', 'transcodely' ),
+					__( 'Could not reach Transcodely: %s', 'transcodely-video' ),
 					$response->get_error_message()
 				),
 				0

@@ -112,16 +112,16 @@
 				if ( xhr.status >= 200 && xhr.status < 300 ) {
 					resolve();
 				} else {
-					var refused = new Error( __( 'The upload was refused by storage (HTTP ', 'transcodely' ) + xhr.status + ').' );
+					var refused = new Error( __( 'The upload was refused by storage (HTTP ', 'transcodely-video' ) + xhr.status + ').' );
 					refused.storageRefused = true;
 					reject( refused );
 				}
 			};
 			xhr.onerror = function () {
-				reject( new Error( __( 'The upload failed. Check your connection and try again.', 'transcodely' ) ) );
+				reject( new Error( __( 'The upload failed. Check your connection and try again.', 'transcodely-video' ) ) );
 			};
 			xhr.onabort = function () {
-				reject( new Error( __( 'The upload was cancelled.', 'transcodely' ) ) );
+				reject( new Error( __( 'The upload was cancelled.', 'transcodely-video' ) ) );
 			};
 			xhr.send( file );
 		} );
@@ -131,7 +131,7 @@
 		if ( error && error.message ) {
 			return error.message;
 		}
-		return __( 'Something went wrong.', 'transcodely' );
+		return __( 'Something went wrong.', 'transcodely-video' );
 	}
 
 	function upload( file, options ) {
@@ -139,10 +139,10 @@
 		var stage = options.onStage || function () {};
 
 		if ( ! file ) {
-			return Promise.reject( new Error( __( 'Choose a file first.', 'transcodely' ) ) );
+			return Promise.reject( new Error( __( 'Choose a file first.', 'transcodely-video' ) ) );
 		}
 		if ( config.maxBytes && file.size > config.maxBytes ) {
-			return Promise.reject( new Error( __( 'The file is larger than 5 GB.', 'transcodely' ) ) );
+			return Promise.reject( new Error( __( 'The file is larger than 5 GB.', 'transcodely-video' ) ) );
 		}
 
 		var contentType = file.type && file.type.indexOf( 'video/' ) === 0 ? file.type : 'application/octet-stream';

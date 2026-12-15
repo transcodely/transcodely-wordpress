@@ -35,7 +35,7 @@ final class Block {
 			array( 'render_callback' => array( __CLASS__, 'render' ) )
 		);
 		if ( function_exists( 'wp_set_script_translations' ) ) {
-			wp_set_script_translations( 'transcodely-video-editor-script', 'transcodely' );
+			wp_set_script_translations( 'transcodely-video-editor-script', 'transcodely-video' );
 		}
 	}
 

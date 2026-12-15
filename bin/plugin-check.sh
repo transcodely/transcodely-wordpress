@@ -18,7 +18,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-cp "$ROOT"/build/transcodely-*.zip "$WORK/transcodely.zip"
+cp "$ROOT"/build/transcodely-video-*.zip "$WORK/transcodely-video.zip"
 chmod -R a+rwX "$WORK"
 
 docker network create "$NET" >/dev/null
@@ -41,8 +41,8 @@ $WP core install --url=http://localhost --title=PluginCheck --admin_user=admin -
 echo "WordPress $($WP core version)"
 $WP plugin install plugin-check --activate --quiet
 echo "Plugin Check $($WP plugin get plugin-check --field=version)"
-$WP plugin install /pc/transcodely.zip --activate --quiet
-$WP plugin check transcodely --format=csv > /pc/result.csv 2>&1 || true
+$WP plugin install /pc/transcodely-video.zip --activate --quiet
+$WP plugin check transcodely-video --format=csv > /pc/result.csv 2>&1 || true
 '
 
 cat "$WORK/result.csv"

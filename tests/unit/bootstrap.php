@@ -9,7 +9,7 @@
  */
 
 define( 'ABSPATH', __DIR__ . '/' );
-define( 'TRANSCODELY_VERSION', '0.1.1' );
+define( 'TRANSCODELY_VERSION', '0.1.2' );
 
 if ( ! function_exists( '__' ) ) {
 	function __( $text, $domain = 'default' ) { // phpcs:ignore

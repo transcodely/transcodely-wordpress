@@ -2,13 +2,13 @@
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
 	"name": "transcodely/video",
-	"version": "0.1.1",
+	"version": "0.1.2",
 	"title": "Transcodely video",
 	"category": "media",
 	"icon": "video-alt3",
 	"description": "Embed a video hosted on Transcodely. Private lessons play only for permitted logged-in visitors.",
 	"keywords": [ "video", "lesson", "course", "transcodely" ],
-	"textdomain": "transcodely",
+	"textdomain": "transcodely-video",
 	"attributes": {
 		"videoId": {
 			"type": "string",

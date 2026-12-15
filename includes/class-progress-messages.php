@@ -35,7 +35,7 @@ final class Progress_Messages {
 			}
 		}
 		$known = self::for_code( $error->get_error_code() );
-		return null !== $known ? $known : __( 'Could not reach Transcodely. Try again in a minute.', 'transcodely' );
+		return null !== $known ? $known : __( 'Could not reach Transcodely. Try again in a minute.', 'transcodely-video' );
 	}
 
 	/**
@@ -47,10 +47,10 @@ final class Progress_Messages {
 	 */
 	public static function for_known_code( $code ) {
 		if ( 'invalid_date' === $code ) {
-			return __( 'Enter "Updated after" as a date (YYYY-MM-DD), or leave it empty.', 'transcodely' );
+			return __( 'Enter "Updated after" as a date (YYYY-MM-DD), or leave it empty.', 'transcodely-video' );
 		}
 		if ( 'network_error' === $code || 'unavailable' === $code || 'internal' === $code || 'deadline_exceeded' === $code || 'invalid_response' === $code ) {
-			return __( 'Could not reach Transcodely. Try again in a minute.', 'transcodely' );
+			return __( 'Could not reach Transcodely. Try again in a minute.', 'transcodely-video' );
 		}
 		return '' === (string) $code ? null : self::for_code( (string) $code );
 	}
@@ -63,7 +63,7 @@ final class Progress_Messages {
 	 */
 	public static function for_export_failure( $failure_code ) {
 		$known = null === $failure_code ? null : self::for_code( $failure_code );
-		return null !== $known ? $known : __( 'The export could not be built. Create a new export.', 'transcodely' );
+		return null !== $known ? $known : __( 'The export could not be built. Create a new export.', 'transcodely-video' );
 	}
 
 	/**
@@ -75,30 +75,30 @@ final class Progress_Messages {
 	private static function for_code( $code ) {
 		switch ( $code ) {
 			case 'not_configured':
-				return __( 'Add your Transcodely API key on Settings > Transcodely first.', 'transcodely' );
+				return __( 'Add your Transcodely API key on Settings > Transcodely first.', 'transcodely-video' );
 			case 'unauthenticated':
-				return __( 'Transcodely rejected the API key. Check it on Settings > Transcodely.', 'transcodely' );
+				return __( 'Transcodely rejected the API key. Check it on Settings > Transcodely.', 'transcodely-video' );
 			case 'permission_denied':
-				return __( 'Transcodely does not allow this API key to read progress reports. Use a key with access to the app.', 'transcodely' );
+				return __( 'Transcodely does not allow this API key to read progress reports. Use a key with access to the app.', 'transcodely-video' );
 			case 'progress_export_rate_limited':
 			case 'resource_exhausted':
-				return __( 'Transcodely allows at most 5 exports per app per hour. Try again later, or download an export that is ready.', 'transcodely' );
+				return __( 'Transcodely allows at most 5 exports per app per hour. Try again later, or download an export that is ready.', 'transcodely-video' );
 			case 'hosting_not_enabled':
-				return __( 'Exports need hosting turned on for this Transcodely app. Turn it on in the Transcodely dashboard, then create a new export.', 'transcodely' );
+				return __( 'Exports need hosting turned on for this Transcodely app. Turn it on in the Transcodely dashboard, then create a new export.', 'transcodely-video' );
 			case 'export_too_large':
-				return __( 'This export is too large (more than 1,000,000 rows, or a tag on more than 200 videos). Narrow it with "Updated after", or export one video at a time.', 'transcodely' );
+				return __( 'This export is too large (more than 1,000,000 rows, or a tag on more than 200 videos). Narrow it with "Updated after", or export one video at a time.', 'transcodely-video' );
 			case 'internal_error':
-				return __( 'The export could not be built. Create a new export.', 'transcodely' );
+				return __( 'The export could not be built. Create a new export.', 'transcodely-video' );
 			case 'progress_export_not_found':
-				return __( 'Transcodely has no export with that id in this app.', 'transcodely' );
+				return __( 'Transcodely has no export with that id in this app.', 'transcodely-video' );
 			case 'not_found':
 			case 'video_not_found':
-				return __( 'Transcodely has no video with that id in this app.', 'transcodely' );
+				return __( 'Transcodely has no video with that id in this app.', 'transcodely-video' );
 			case 'unimplemented':
-				return __( 'Progress reports are not available for this Transcodely account yet.', 'transcodely' );
+				return __( 'Progress reports are not available for this Transcodely account yet.', 'transcodely-video' );
 			case 'invalid_argument':
 			case 'failed_precondition':
-				return __( 'Transcodely refused the request. Check the video id, tag or date (a tag can cover at most 200 videos).', 'transcodely' );
+				return __( 'Transcodely refused the request. Check the video id, tag or date (a tag can cover at most 200 videos).', 'transcodely-video' );
 		}
 		return null;
 	}
