@@ -49,7 +49,9 @@ if ( ! has_action( 'admin_notices', 'transcodely_duplicate_copy_notice' ) ) {
 	add_action( 'admin_notices', 'transcodely_duplicate_copy_notice' );
 }
 
-// Another copy of this plugin is already loaded: defining anything again would only warn.
+// Another copy of this plugin is already loaded: defining anything again would only warn. This
+// only helps when this copy loads second; a 0.1.0 or 0.1.1 copy (folder `transcodely`) loads after
+// `transcodely-video` and still warns, and the notice above is the mitigation.
 if ( defined( 'TRANSCODELY_VERSION' ) ) {
 	return;
 }

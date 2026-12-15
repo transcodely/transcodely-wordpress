@@ -106,7 +106,7 @@ Transcodely privacy policy: https://transcodely.com/privacy
 = 0.1.2 =
 * Text domain is now `transcodely-video`, matching the wordpress.org slug; the zip installs into a `transcodely-video` folder.
 * Upgrading from a 0.1.0 or 0.1.1 zip (folder `transcodely`): deactivate the old copy, upload and activate 0.1.2, then remove the old `transcodely` folder with your host's file manager or FTP. Do not use Delete on the old copy in Plugins: it runs the uninstaller, which removes the settings both copies share.
-* With two copies active, an admin notice says so. Deleting a 0.1.2 or later copy while another copy is installed keeps the shared settings; this cannot protect against Delete on a 0.1.0 or 0.1.1 copy, whose own uninstaller runs.
+* With two copies active, an admin notice says so; deactivate the old one. Until then the old copy, which loads second, logs four "Constant already defined" PHP warnings per request; 0.1.2 cannot silence them. Deleting a 0.1.2 or later copy while another copy is installed keeps the shared settings; this cannot protect against Delete on a 0.1.0 or 0.1.1 copy, whose own uninstaller runs.
 * CSV export downloads redirect with `wp_safe_redirect()`, allowing only the download link's https host.
 * Tools > Replace Vimeo embeds describes the hand-written `source_id,video_id` mapping file.
 * Readme: tested up to WordPress 7.2, corrected what is sent before an API key is saved, and listed every external request.
