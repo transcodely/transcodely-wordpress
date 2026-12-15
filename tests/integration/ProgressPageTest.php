@@ -472,6 +472,14 @@ class ProgressPageTest extends Test_Case {
 		$this->assertSame( $fallback, wp_validate_redirect( 'https://storage.example.test/pex.csv', $fallback ) );
 	}
 
+	public function test_the_download_location_is_the_storage_link_only_for_https(): void {
+		// post_download() redirects to exactly this value with wp_safe_redirect().
+		$this->assertSame( self::URL, Progress_Page::download_location( self::URL ) );
+		foreach ( array( 'http://storage.example.test/pex.csv', 'javascript:alert(1)', '//storage.example.test/pex.csv', '' ) as $url ) {
+			$this->assertSame( admin_url(), Progress_Page::download_location( $url ), $url );
+		}
+	}
+
 	public function test_download_of_an_export_that_is_not_ready_goes_back(): void {
 		wp_set_current_user( $this->admin );
 		$this->queue_response( 200, $this->export( 'expired', array( 'download_url' => self::URL ) ) );

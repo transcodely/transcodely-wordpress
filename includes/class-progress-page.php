@@ -488,10 +488,22 @@ final class Progress_Page {
 		nocache_headers();
 		header( 'Cache-Control: no-store, private, max-age=0' );
 		header( 'Referrer-Policy: no-referrer' );
-		// The link points at Transcodely's storage host: allow that host for this request only.
-		self::allow_download_host( $target['download'] );
-		wp_safe_redirect( $target['download'], 303 );
+		wp_safe_redirect( self::download_location( $target['download'] ), 303 );
 		exit;
+	}
+
+	/**
+	 * Where a download redirect goes: the link itself when it is https (its host, Transcodely's
+	 * storage, is then allowed for this request only), otherwise the dashboard.
+	 *
+	 * @param string $url Download link from the API.
+	 * @return string The validated redirect target.
+	 */
+	public static function download_location( $url ) {
+		if ( ! self::allow_download_host( $url ) ) {
+			return admin_url();
+		}
+		return wp_validate_redirect( (string) $url, admin_url() );
 	}
 
 	/**
