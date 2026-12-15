@@ -4,7 +4,7 @@ Tags: video hosting, video player, online courses, lms, private video
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.1
+Stable tag: 0.1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,7 +49,7 @@ Shortcode attributes:
 
 = Is this ready for production? =
 
-Version 0.1.1 is a beta. It has been installed, activated and exercised in test WordPress sites (7.2 on PHP 8.3 and PHP 7.4, 7.1.5 on PHP 8.3, 6.4 on PHP 7.4) against a local stand-in for the Transcodely API. Automated browser tests drive the block's settings panel, the video picker, the upload button and the lesson completion script, also against that stand-in. It has not yet been run against the live Transcodely API or the hosted player. The LearnDash and MemberPress integrations are untested against the real plugins.
+Version 0.1.2 is a beta. It has been installed, activated and exercised in test WordPress sites (7.2 on PHP 8.3 and PHP 7.4, 7.1.5 on PHP 8.3, 6.4 on PHP 7.4) against a local stand-in for the Transcodely API. Automated browser tests drive the block's settings panel, the video picker, the upload button and the lesson completion script, also against that stand-in. It has not yet been run against the live Transcodely API or the hosted player. The LearnDash and MemberPress integrations are untested against the real plugins.
 
 = Does the plugin contact Transcodely before I enter a key? =
 
@@ -102,6 +102,13 @@ Transcodely privacy policy: https://transcodely.com/privacy
 6. Media > Transcodely: uploading a video from WordPress straight to Transcodely.
 
 == Changelog ==
+
+= 0.1.2 =
+* Text domain is now `transcodely-video`, matching the wordpress.org slug; the zip installs into a `transcodely-video` folder.
+* Upgrading from a 0.1.0 or 0.1.1 zip (folder `transcodely`): deactivate the old copy, upload and activate 0.1.2, then remove the old `transcodely` folder with your host's file manager or FTP. Do not use Delete on the old copy in Plugins: it runs the uninstaller, which removes the settings both copies share.
+* CSV export downloads redirect with `wp_safe_redirect()`, allowing only the download link's https host.
+* Tools > Replace Vimeo embeds describes the hand-written `source_id,video_id` mapping file.
+* Readme: tested up to WordPress 7.2, corrected what is sent before an API key is saved, and listed every external request.
 
 = 0.1.1 =
 * Uploads: every try of one upload sends the same idempotency key, and the browser retries network and server failures with it, so an answer lost on the way back no longer leaves a second, empty video in your Transcodely account. If Transcodely created the video but WordPress never received its answer, and Transcodely does not send that answer again, the upload starts over and the first, empty video stays in your account.

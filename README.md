@@ -13,7 +13,7 @@ Requires WordPress 6.4+ and PHP 7.4+. No runtime dependencies. You need a Transc
 
 ## Status: beta
 
-Version 0.1.1 has not been used on a production site.
+Version 0.1.2 has not been used on a production site.
 
 - **Exercised** (2026-11-30, WordPress 7.1.5 on PHP 8.3 and WordPress 6.4 on PHP 7.4, driven with WP-CLI and plain HTTP requests, no browser): installing the release zip, activation, every admin page, saving settings, Test connection, block and shortcode output, token signing, the REST routes, the Video progress page, the Vimeo tool (dry run, apply, undo), deactivation and uninstall. `debug.log` stayed empty. API calls in that run went to a local stand-in that answers in the shapes of the Transcodely API definitions, not to the live API.
 - **Exercised** (2026-12-15, WordPress 7.2 on PHP 8.3 and PHP 7.4, WordPress 6.4.7 on PHP 7.4, WP-CLI and plain HTTP requests, no browser): activation, every admin page, settings save and nonce refusal, Test connection and the picker, upload and completion routes against the live API with an invalid key (each answers with a plain error), REST permission checks, block and shortcode output, token signing on Tutor LMS 4.2.4 and LifterLMS 11.1.5 lessons, the Vimeo tool (preview, apply, undo), uninstall. Plugin Check 2.2.0: no errors or warnings. `debug.log` had nothing from this plugin.
