@@ -7,7 +7,7 @@ Embed [Transcodely](https://transcodely.com)-hosted videos with a block or a sho
 - Playback tokens signed on your server; the API key and signing secret never reach the browser.
 - Uploads go from the browser straight to Transcodely storage, not through your host.
 - Users > Video progress: percent played and completion per viewer, course summary, CSV export.
-- Tools > Replace Vimeo embeds: swap Vimeo embeds using the mapping file of a Transcodely Vimeo import, with dry run and undo.
+- Tools > Replace Vimeo embeds: swap Vimeo embeds using a mapping file of Vimeo ids and Transcodely video ids (a two-column CSV you can write by hand), with dry run and undo.
 
 Requires WordPress 6.4+ and PHP 7.4+. No runtime dependencies. You need a Transcodely account and an API key.
 

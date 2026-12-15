@@ -2,7 +2,7 @@
 /**
  * Tools > Replace Vimeo embeds.
  *
- * 1. Upload the mapping file from the Transcodely Vimeo import (CSV or JSON). It is read from
+ * 1. Upload a mapping file (CSV or JSON) of Vimeo ids and Transcodely video ids. It is read from
  *    PHP's upload temp file during the request (size-capped) and never saved to disk; the parsed
  *    map is kept in a per-user transient for an hour.
  * 2. Preview (dry run): which posts would change, how many embeds are mapped and unmapped.
@@ -78,7 +78,7 @@ class Tool_Page {
 		$state = self::handle_post();
 
 		echo '<div class="wrap"><h1>' . esc_html__( 'Replace Vimeo embeds', 'transcodely-video' ) . '</h1>';
-		echo '<p>' . esc_html__( 'Swap Vimeo embeds in your posts and pages for Transcodely videos, using the mapping file from the Transcodely Vimeo import. Nothing changes until you confirm, every changed post keeps its original in its revisions, and each run can be undone.', 'transcodely-video' ) . '</p>';
+		echo '<p>' . esc_html__( 'Swap Vimeo embeds in your posts and pages for Transcodely videos, using a mapping file that pairs each Vimeo video with its Transcodely video. Nothing changes until you confirm, every changed post keeps its original in its revisions, and each run can be undone.', 'transcodely-video' ) . '</p>';
 
 		foreach ( $state['notices'] as $notice ) {
 			printf(
@@ -269,7 +269,7 @@ class Tool_Page {
 		self::action_fields( 'upload' );
 		echo '<p><input type="file" name="' . esc_attr( self::FIELD ) . '" accept=".csv,.json,text/csv,application/json" required /> ';
 		submit_button( __( 'Upload', 'transcodely-video' ), 'secondary', 'submit', false );
-		echo '</p><p class="description">' . esc_html__( 'CSV or JSON from the Transcodely Vimeo import, up to 2 MB. It needs the video_id column and at least one of source_id, source_url or external_id.', 'transcodely-video' ) . '</p></form>';
+		echo '</p><p class="description">' . esc_html__( 'CSV or JSON, up to 2 MB. A CSV with the header source_id,video_id and one row per video (the Vimeo id, then the Transcodely vid_ id) is enough; source_url or external_id can stand in for source_id.', 'transcodely-video' ) . '</p></form>';
 	}
 
 	/**
