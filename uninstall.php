@@ -11,8 +11,10 @@ if ( ! defined( 'ABSPATH' ) || ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 	exit;
 }
 
-// Guarded: the integration tests include this file more than once.
-if ( ! function_exists( 'transcodely_uninstall_site' ) ) {
+// Each function is guarded on its own name: a bulk Delete of two copies, or the integration
+// tests, include an uninstall.php more than once in one request (the 0.1.0 and 0.1.1 files
+// declare transcodely_uninstall_site() unguarded).
+if ( ! function_exists( 'transcodely_uninstall_other_copy' ) ) {
 	/**
 	 * Another installed copy of this plugin (same main file, another folder), if any.
 	 *
@@ -20,7 +22,8 @@ if ( ! function_exists( 'transcodely_uninstall_site' ) ) {
 	 * into `transcodely-video/`. Both copies use the same options, so deleting one copy while the
 	 * other is installed must keep them.
 	 *
-	 * @param string $uninstalling Basename of the copy being uninstalled (WP_UNINSTALL_PLUGIN).
+	 * @param string $uninstalling Basename of the copy being uninstalled, from this file's own folder:
+	 *                             WP_UNINSTALL_PLUGIN names the first plugin of a bulk Delete.
 	 * @return string The other copy's basename, or '' when there is none.
 	 */
 	function transcodely_uninstall_other_copy( $uninstalling ) {
@@ -37,7 +40,9 @@ if ( ! function_exists( 'transcodely_uninstall_site' ) ) {
 		}
 		return '';
 	}
+}
 
+if ( ! function_exists( 'transcodely_uninstall_site' ) ) {
 	/**
 	 * Delete the plugin's data on the current site.
 	 */
@@ -75,7 +80,7 @@ if ( ! function_exists( 'transcodely_uninstall_site' ) ) {
 	}
 }
 
-if ( '' !== transcodely_uninstall_other_copy( WP_UNINSTALL_PLUGIN ) ) {
+if ( '' !== transcodely_uninstall_other_copy( basename( __DIR__ ) . '/transcodely.php' ) ) {
 	return; // Another copy is still installed and uses the same data.
 }
 
